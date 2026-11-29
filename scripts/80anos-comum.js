@@ -24,11 +24,14 @@ var DIAS_EBO_80 = [
 // as pastas abaixo são só o valor padrão caso o documento não exista.
 var DRIVE_KEY_80 = 'AIzaSyCM05uKadKIX5xxtWt3FlyKp8nANwV4Kpc';
 var DOC_FOTOS_80 = 'config-80anos/fotos';
+// "dia" é a chave de cada álbum; "data" agrupa os turnos do mesmo dia; "curto" é o texto do botão.
 var FOTOS_80 = [
-    { dia: '25', rotulo: 'Qua · 25/11', titulo: 'Abertura', pastas: ['1dHSz-mXnZn0Ep8eQXFjdj5XiSd0s0dGG'] },
-    { dia: '26', rotulo: 'Qui · 26/11', titulo: 'EBOCAMP', pastas: ['1TcqIjA0q11uWQiZJKCF2sIduwr1wRmJI'] },
-    { dia: '27', rotulo: 'Sex · 27/11', titulo: 'EBOCAMP', pastas: [] },
-    { dia: '28', rotulo: 'Sáb · 28/11', titulo: 'Jubileu de Carvalho', pastas: [] }
+    { dia: '25', data: '25', curto: '25/11', rotulo: 'Qua · 25/11', titulo: 'Abertura', pastas: ['1dHSz-mXnZn0Ep8eQXFjdj5XiSd0s0dGG'] },
+    { dia: '26', data: '26', curto: '26/11', rotulo: 'Qui · 26/11', titulo: 'EBOCAMP', pastas: ['1TcqIjA0q11uWQiZJKCF2sIduwr1wRmJI'] },
+    { dia: '27', data: '27', curto: '27/11', rotulo: 'Sex · 27/11', titulo: 'EBOCAMP', pastas: ['1qDHk_UkE_URhM7ZnRTRb_igp6w45F0z8'] },
+    { dia: '28m', data: '28', curto: 'Sáb · Manhã', rotulo: 'Sáb · 28/11 · Manhã', titulo: 'Batismo', pastas: ['1AQzrRpQhsetLRGJ8NwNhCVjyFUXGNvSg'] },
+    { dia: '28t', data: '28', curto: 'Sáb · Tarde', rotulo: 'Sáb · 28/11 · Tarde', titulo: 'Encerramento e consagrações', pastas: ['1812r89vLAPqNJQe2siGEqCbQtqwb-cUp'] },
+    { dia: '28n', data: '28', curto: 'Sáb · Noite', rotulo: 'Sáb · 28/11 · Noite', titulo: 'Culto de ações de graças', pastas: ['16gkKomX7Vk5q1KyV7Eei1Bp8OcoTFGJZ'] }
 ];
 
 // Lista fotos e vídeos das pastas, em ordem de nome

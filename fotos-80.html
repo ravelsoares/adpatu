@@ -28,7 +28,8 @@
         .fotos-top p { margin: 4px 0 0; color: var(--carvalho-palido); font-size: .9rem; letter-spacing: 2px; text-transform: uppercase; }
 
         .fotos-main { max-width: 1100px; margin: 0 auto; padding: 22px 12px 60px; }
-        .dias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+        .dias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+        @media (min-width: 760px) { .dias { grid-template-columns: repeat(6, 1fr); } }
         .dias button {
             padding: 10px 4px; border-radius: 14px; border: 1px solid rgba(22, 41, 107, .18);
             background: #fff; color: var(--azul); font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer;
@@ -114,7 +115,7 @@
         </div>
     </div>
 
-    <script src="/scripts/80anos-comum.js?v=6"></script>
+    <script src="/scripts/80anos-comum.js?v=7"></script>
     <script>
         (function () {
             var $ = function (id) { return document.getElementById(id); };
@@ -126,19 +127,22 @@
             function ehVideo(f) { return f.mimeType.indexOf('video/') === 0; }
             function nomeArquivo(f) { return ehVideo(f) ? f.name : f.name.replace(/\.(heic|heif)$/i, '.jpg'); }
 
-            // Dia inicial: ?dia=25 no link, senão o último dia que já tem fotos
+            // Álbum inicial: ?dia=25 (ou ?dia=28m). ?dia=28 abre o primeiro turno do sábado com fotos.
+            // Sem parâmetro: o último álbum que já tem fotos.
             var param = new URLSearchParams(location.search).get('dia');
             var diaAtual;
             function escolherDia() {
                 var comFotos = FOTOS_80.filter(function (d) { return d.pastas.length; });
+                var doDia = FOTOS_80.filter(function (d) { return d.data === param; });
                 diaAtual = (FOTOS_80.filter(function (d) { return d.dia === param; })[0]
+                    || doDia.filter(function (d) { return d.pastas.length; })[0] || doDia[0]
                     || comFotos[comFotos.length - 1] || FOTOS_80[0]).dia;
             }
 
             function renderDias() {
                 $('dias').innerHTML = FOTOS_80.map(function (d) {
                     return '<button type="button" data-dia="' + d.dia + '" aria-pressed="' + (d.dia === diaAtual) + '"'
-                        + (d.pastas.length ? '' : ' class="vazio"') + '>' + d.rotulo.split(' · ')[1]
+                        + (d.pastas.length ? '' : ' class="vazio"') + '>' + d.curto
                         + '<small>' + (d.pastas.length ? d.titulo : 'Em breve') + '</small></button>';
                 }).join('');
                 $('dias').querySelectorAll('button').forEach(function (b) {
