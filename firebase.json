@@ -120,6 +120,10 @@
         "destination": "/crj.html"
       },
       {
+        "source": "/umadcamp/crj-organizacao",
+        "destination": "/organizacao-crj.html"
+      },
+      {
         "source": "/djad/cadetes",
         "destination": "/cadetes.html"
       },

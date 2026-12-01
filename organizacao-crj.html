@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organização CRJ 2026</title>
+<link rel="icon" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050505; --card:#111; --card2:#181818; --line:#262626;
+    --or:#FF6600; --or2:#ff8a3d; --red:#4A0404; --txt:#f3efe9; --mut:#9a948c;
+    --ok:#3ecf7a; --doing:#ffb020; --late:#ff4d4d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100vh;
+    background-image:radial-gradient(ellipse at top,rgba(255,102,0,.13),transparent 60%);background-attachment:fixed}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px 120px}
+
+  header{padding:28px 0 18px;display:flex;gap:16px;align-items:center}
+  header img{width:58px;height:58px;object-fit:contain}
+  h1{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;line-height:1}
+  h1 span{color:var(--or)}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+
+  .hero{display:grid;grid-template-columns:1fr auto;gap:16px;background:linear-gradient(135deg,#1a0d04,#0d0d0d);
+    border:1px solid #3a1d08;border-radius:18px;padding:18px 20px;margin-bottom:16px}
+  .big{font-family:'Space Grotesk';font-weight:700;font-size:34px;line-height:1}
+  .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .bar{height:10px;border-radius:9px;background:#222;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--or2));transition:width .5s}
+  .count{text-align:right;cursor:pointer}
+  .count .big{color:var(--or)}
+
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:left;transition:.15s}
+  .stage:hover{border-color:#444}
+  .stage.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+  .stage b{font-family:Anton;font-weight:400;font-size:20px;color:var(--or)}
+  .stage small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px;min-height:30px}
+  .stage .bar{height:6px;margin-top:6px}
+
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tools input,.tools select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+  .tools input{flex:1 1 180px}
+  .btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+  .btn:hover{border-color:#555}
+  .btn.pri{background:var(--or);border-color:var(--or);color:#111}
+  .btn.pri:hover{background:var(--or2)}
+  .btn.danger{color:var(--late);border-color:#4a1515}
+
+  .etapa{margin-bottom:26px}
+  .etapa h2{font-family:Anton;font-weight:400;font-size:24px;letter-spacing:.3px;display:flex;align-items:baseline;gap:10px;
+    border-bottom:2px solid var(--or);padding-bottom:6px;margin-bottom:12px}
+  .etapa h2 em{font-style:normal;color:var(--or)}
+  .etapa h2 small{font-family:Inter;font-size:13px;color:var(--mut);margin-left:auto}
+  .area{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .area h3{font-family:'Space Grotesk';font-size:15px;padding:10px 14px;background:var(--card2);display:flex;justify-content:space-between;color:var(--or2)}
+  .area h3 span{color:var(--mut);font-weight:500;font-size:13px}
+
+  .task{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer}
+  .task:first-of-type{border-top:0}
+  .task:hover{background:#151515}
+  .st{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #555;display:grid;place-items:center;font-size:14px;font-weight:700;cursor:pointer;background:none;margin-top:1px}
+  .st.doing{border-color:var(--doing);color:var(--doing)}
+  .st.done{border-color:var(--ok);background:var(--ok);color:#06210f}
+  .tb{flex:1;min-width:0}
+  .tt{font-weight:500;line-height:1.35}
+  .task.done .tt{text-decoration:line-through;color:var(--mut)}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .chip{font-size:12px;padding:2px 8px;border-radius:20px;background:#1f1f1f;color:#cfc8bf;border:1px solid #2c2c2c}
+  .chip.resp{border-color:#5a2a08;color:var(--or2)}
+  .chip.none{color:#777;border-style:dashed}
+  .chip.late{background:#3a0c0c;border-color:#7a1b1b;color:#ff9a9a}
+  .chip.soon{border-color:#6b4c0b;color:var(--doing)}
+  .chip.doing{border-color:#6b4c0b;color:var(--doing)}
+  .nota{font-size:13px;color:var(--mut);margin-top:5px;white-space:pre-wrap}
+  .empty{color:var(--mut);text-align:center;padding:40px 10px;border:1px dashed var(--line);border-radius:14px}
+
+  .fab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--or);color:#111;border:0;font-size:30px;font-weight:700;
+    box-shadow:0 8px 30px rgba(255,102,0,.4);cursor:pointer;z-index:5}
+
+  dialog{background:#121212;color:var(--txt);border:1px solid #333;border-radius:18px;padding:20px;width:min(520px,calc(100vw - 32px));margin:auto}
+  dialog::backdrop{background:rgba(0,0,0,.75)}
+  dialog h4{font-family:Anton;font-weight:400;font-size:24px;margin-bottom:14px}
+  .f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .f label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px}
+  .f input,.f select,.f textarea{background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:10px 12px;width:100%}
+  .f textarea{min-height:80px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg button{padding:9px;border-radius:10px;border:1px solid #333;background:#0a0a0a;cursor:pointer;font-size:14px}
+  .seg button.on[data-v=todo]{border-color:#888;background:#222}
+  .seg button.on[data-v=doing]{border-color:var(--doing);color:var(--doing);background:#2a1e05}
+  .seg button.on[data-v=done]{border-color:var(--ok);color:var(--ok);background:#0b2416}
+  .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+  .acts .btn.danger{margin-right:auto}
+  .hist{font-size:12px;color:#777;margin-top:10px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(100px);background:#1b1b1b;border:1px solid var(--or);
+    padding:10px 16px;border-radius:12px;transition:.3s;z-index:20;font-size:14px}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .who{font-size:13px;color:var(--mut);margin-left:auto;cursor:pointer;text-align:right}
+  .who b{color:var(--or2)}
+
+  @media (max-width:640px){
+    .stages{grid-template-columns:repeat(2,1fr)}
+    .hero{grid-template-columns:1fr}
+    .count{text-align:left}
+    header img{width:46px;height:46px}
+    .who{display:none}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    .tools,.fab,.stages,.hero,.who{display:none!important}
+    .area,.area h3{background:#fff;border-color:#ccc}
+    .task{border-color:#ddd}
+    .chip{background:#fff;color:#333;border-color:#bbb}
+    .etapa h2{border-color:#000}
+    .etapa h2 em,.area h3{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="images/logo.png" alt="UMADCAMP">
+    <div>
+      <h1>ORGANIZAÇÃO <span>CRJ 2026</span></h1>
+      <div class="sub">De todo o vosso coração · Joel 2:12</div>
+    </div>
+    <div class="who" id="who" title="Trocar nome">Você é<br><b id="whoName">—</b></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="lbl">Progresso geral</div>
+      <div class="big"><span id="pct">0</span>%</div>
+      <div class="sub" id="resumo">carregando…</div>
+      <div class="bar"><i id="barAll" style="width:0"></i></div>
+    </div>
+    <div class="count" id="countBox" title="Clique para definir a data do CRJ">
+      <div class="lbl">Faltam</div>
+      <div class="big" id="dias">—</div>
+      <div class="sub" id="dataEv">definir data</div>
+    </div>
+  </section>
+
+  <div class="stages" id="stages"></div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar tarefa, equipe ou pessoa…">
+    <select id="fStatus">
+      <option value="">Todos os status</option>
+      <option value="pend">Pendentes</option>
+      <option value="todo">A fazer</option>
+      <option value="doing">Em andamento</option>
+      <option value="done">Concluídas</option>
+      <option value="late">Atrasadas</option>
+      <option value="semresp">Sem responsável</option>
+    </select>
+    <select id="fResp"><option value="">Todos os responsáveis</option></select>
+    <button class="btn" id="btnCopy">📋 Resumo p/ WhatsApp</button>
+    <button class="btn" onclick="print()">🖨️ Imprimir</button>
+  </div>
+
+  <main id="list"><div class="empty">Carregando tarefas…</div></main>
+</div>
+
+<button class="fab" id="fab" title="Nova tarefa">+</button>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h4 id="dlgTitle">Tarefa</h4>
+    <div class="f"><label>Tarefa</label><input id="iTitulo" required maxlength="200"></div>
+    <div class="row">
+      <div class="f"><label>Etapa</label>
+        <select id="iEtapa"></select></div>
+      <div class="f"><label>Equipe / área</label>
+        <input id="iArea" list="areas" required maxlength="60"><datalist id="areas"></datalist></div>
+    </div>
+    <div class="f"><label>Status</label>
+      <div class="seg" id="iStatus">
+        <button type="button" data-v="todo">A fazer</button>
+        <button type="button" data-v="doing">Andando</button>
+        <button type="button" data-v="done">Feito ✓</button>
+      </div></div>
+    <div class="row">
+      <div class="f"><label>Responsável</label><input id="iResp" list="resps" maxlength="60"><datalist id="resps"></datalist></div>
+      <div class="f"><label>Prazo</label><input id="iPrazo" type="date"></div>
+    </div>
+    <div class="f"><label>Observações / quem está na equipe</label><textarea id="iNota" maxlength="2000"></textarea></div>
+    <div class="acts">
+      <button type="button" class="btn danger" id="btnDel">Excluir</button>
+      <button type="button" class="btn" id="btnCancel">Cancelar</button>
+      <button type="submit" class="btn pri" id="btnSave">Salvar</button>
+    </div>
+    <div class="hist" id="hist"></div>
+  </form>
+</dialog>
+
+<dialog id="dlgData">
+  <form method="dialog" id="frmData">
+    <h4>Data do CRJ</h4>
+    <div class="f"><label>Primeiro dia do evento</label><input id="iData" type="date" required></div>
+    <div class="acts"><button type="button" class="btn" onclick="dlgData.close()">Cancelar</button><button class="btn pri">Salvar</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCjQ4sgU_EmRi-RTrzchIS60bumYC-M9QQ",
+  authDomain: "umadcamp-patu.firebaseapp.com",
+  projectId: "umadcamp-patu",
+  storageBucket: "umadcamp-patu.firebasestorage.app",
+  messagingSenderId: "1043102355965",
+  appId: "1:1043102355965:web:734bcffb30d37a7d2b8994"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const TAREFAS = db.collection('crj-tarefas');
+const CONFIG  = db.collection('crj-config').doc('geral');
+
+const ETAPAS = {
+  1:{nome:'Decisões e longo prazo', curto:'Decisões'},
+  2:{nome:'Divulgação e preparação', curto:'Divulgação'},
+  3:{nome:'Compras e estrutura',     curto:'Compras e estrutura'},
+  4:{nome:'Última semana',           curto:'Última semana'}
+};
+
+// Lista inicial (ids fixos: carregar duas vezes não duplica)
+const SEED = [
+  [1,'Coordenação','Definir a programação de cada dia (pregadores, cantores, tema)'],
+  [1,'Coordenação','Definir o evangelismo do último dia'],
+  [1,'Coordenação','Enviar convites a autoridades, pastores e igrejas próximas'],
+  [1,'Coordenação','Falar com a banda de Patu'],
+  [1,'Música','Fazer o Hino oficial'],
+  [1,'Venda de camisas','Fazer o pedido e abrir a venda, com controle de tamanhos'],
+  [1,'Equipes','Montar a equipe da cozinha (com cobertura para a ausência da Gracinha)'],
+  [1,'Equipes','Montar a equipe da cantina'],
+  [1,'Equipes','Montar a equipe de recepção e credenciamento'],
+  [1,'Equipes','Definir os monitores dos dormitórios'],
+  [2,'Mídia','Assumir divulgação e cobertura'],
+  [2,'Mídia','Organizar os vídeos'],
+  [2,'Mídia','Divulgar as camisas'],
+  [2,'Mídia','Fazer as regras do evento'],
+  [2,'Programação','Montar a campanha de oração'],
+  [2,'Programação','Fazer o hinário e enviar às cidades'],
+  [2,'Programação','Falar com os líderes e escrever a ordem de entrada das bandeiras'],
+  [2,'Dormitórios','Definir quem dorme em cada quarto e quem acompanha os jovens'],
+  [3,'Compras','Comprar a feira'],
+  [3,'Compras','Comprar os lápis e os bloquinhos'],
+  [3,'Compras','Comprar as pulseiras'],
+  [3,'Cantina','Pegar o freezer da cantina'],
+  [3,'Estrutura','Fazer a ornamentação'],
+  [3,'Estrutura','Limpar dormitórios e igreja'],
+  [3,'Estrutura','Organizar os bancos (visitantes e autoridades)'],
+  [3,'Estrutura','Montar cadeiras e mesas do café da manhã'],
+  [3,'Mídia','Definir o que vai no telão'],
+  [4,'Programação','Ensaiar a entrada das bandeiras'],
+  [4,'Conferência final','Conferir o telão, o hinário e as pulseiras'],
+  [4,'Conferência final','Conferir a cozinha, a cantina e as camisas'],
+  [4,'Coordenação','Reunir todas as equipes para alinhar']
+];
+
+let tasks = [], evDate = null, etapaSel = 0, editId = null, statusSel = 'todo', loaded = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const parseD = s => { if(!s) return null; const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const fmtD = s => { const d = parseD(s); return d ? d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','') : ''; };
+const diasAte = s => Math.round((parseD(s) - hoje()) / 864e5);
+const isLate = t => t.status !== 'done' && t.prazo && diasAte(t.prazo) < 0;
+
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2400); }
+
+/* ---------- quem está usando ---------- */
+function getNome(force){
+  let n = ''; try { n = localStorage.getItem('crj-org-nome') || ''; } catch(e){}
+  if (!n || force){
+    n = (prompt('Seu nome (aparece em quem atualizou cada tarefa):', n) || n || '').trim();
+    try { if (n) localStorage.setItem('crj-org-nome', n); } catch(e){}
+  }
+  $('whoName').textContent = n || 'anônimo';
+  return n || 'anônimo';
+}
+$('who').onclick = () => getNome(true);
+
+/* ---------- dados em tempo real ---------- */
+TAREFAS.onSnapshot(snap => {
+  tasks = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  loaded = true; render();
+}, err => { $('list').innerHTML = `<div class="empty">Não foi possível carregar (${esc(err.code)}).<br>Confira as regras do Firestore para <b>crj-tarefas</b>.</div>`; });
+
+CONFIG.onSnapshot(d => { evDate = d.exists ? d.data().dataEvento || null : null; renderCount(); });
+
+async function seed(){
+  const b = db.batch(), por = getNome();
+  SEED.forEach(([etapa,area,titulo], i) => {
+    b.set(TAREFAS.doc('t' + String(i+1).padStart(2,'0')), {
+      etapa, area, titulo, status:'todo', resp:'', prazo:'', nota:'', ordem:(i+1)*10,
+      atualizadoPor: por, atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  });
+  await b.commit(); toast('Lista inicial carregada');
+}
+
+/* ---------- render ---------- */
+function filtered(){
+  const q = $('q').value.trim().toLowerCase(), fs = $('fStatus').value, fr = $('fResp').value;
+  return tasks.filter(t =>
+    (!etapaSel || t.etapa === etapaSel) &&
+    (!q || [t.titulo,t.area,t.resp,t.nota].join(' ').toLowerCase().includes(q)) &&
+    (!fr || (t.resp||'') === fr) &&
+    (!fs || (fs==='pend' ? t.status!=='done' : fs==='late' ? isLate(t) : fs==='semresp' ? !t.resp && t.status!=='done' : t.status===fs))
+  );
+}
+
+function stats(list){ const n = list.length, f = list.filter(t=>t.status==='done').length; return {n, f, p: n ? Math.round(f*100/n) : 0}; }
+
+function render(){
+  // topo
+  const s = stats(tasks), anda = tasks.filter(t=>t.status==='doing').length, atr = tasks.filter(isLate).length;
+  $('pct').textContent = s.p; $('barAll').style.width = s.p + '%';
+  $('resumo').textContent = `${s.f} de ${s.n} feitas · ${anda} em andamento` + (atr ? ` · ${atr} atrasada${atr>1?'s':''}` : '');
+
+  // etapas
+  $('stages').innerHTML = [1,2,3,4].map(e => {
+    const st = stats(tasks.filter(t=>t.etapa===e));
+    return `<button class="stage ${etapaSel===e?'on':''}" data-e="${e}"><b>ETAPA ${e}</b><small>${ETAPAS[e].nome}</small>
+      <span class="lbl">${st.f}/${st.n} · ${st.p}%</span><div class="bar"><i style="width:${st.p}%"></i></div></button>`;
+  }).join('');
+
+  // filtro de responsáveis e sugestões
+  const resps = [...new Set(tasks.map(t=>t.resp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const cur = $('fResp').value;
+  $('fResp').innerHTML = '<option value="">Todos os responsáveis</option>' + resps.map(r=>`<option ${r===cur?'selected':''}>${esc(r)}</option>`).join('');
+  $('resps').innerHTML = resps.map(r=>`<option value="${esc(r)}">`).join('');
+  $('areas').innerHTML = [...new Set(tasks.map(t=>t.area).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('');
+
+  // lista
+  if (loaded && !tasks.length){
+    $('list').innerHTML = `<div class="empty">Nenhuma tarefa ainda.<br><br><button class="btn pri" id="btnSeed">Carregar a lista do CRJ (31 tarefas)</button></div>`;
+    $('btnSeed').onclick = seed; return;
+  }
+  const list = filtered();
+  if (!list.length){ $('list').innerHTML = '<div class="empty">Nenhuma tarefa com esse filtro.</div>'; return; }
+
+  let html = '';
+  [1,2,3,4].forEach(e => {
+    const te = list.filter(t=>t.etapa===e); if (!te.length) return;
+    const all = stats(tasks.filter(t=>t.etapa===e));
+    html += `<section class="etapa"><h2><em>ETAPA ${e}</em> ${esc(ETAPAS[e].nome)}<small>${all.f}/${all.n} feitas</small></h2>`;
+    const areas = [...new Set(te.sort(byOrdem).map(t=>t.area||'Geral'))];
+    areas.forEach(a => {
+      const ta = te.filter(t=>(t.area||'Geral')===a);
+      html += `<div class="area"><h3>${esc(a)}<span>${ta.filter(t=>t.status==='done').length}/${ta.length}</span></h3>${ta.map(taskHTML).join('')}</div>`;
+    });
+    html += '</section>';
+  });
+  $('list').innerHTML = html;
+}
+const byOrdem = (a,b) => (a.ordem||0)-(b.ordem||0) || (a.titulo||'').localeCompare(b.titulo||'');
+
+function taskHTML(t){
+  const ico = {todo:'', doing:'•••', done:'✓'}[t.status] ?? '';
+  let prazo = '';
+  if (t.prazo){
+    const d = diasAte(t.prazo);
+    const cls = t.status==='done' ? '' : d < 0 ? 'late' : d <= 7 ? 'soon' : '';
+    const txt = t.status!=='done' && d < 0 ? `atrasada · ${fmtD(t.prazo)}` : t.status!=='done' && d === 0 ? 'vence hoje' : `até ${fmtD(t.prazo)}`;
+    prazo = `<span class="chip ${cls}">📅 ${txt}</span>`;
+  }
+  return `<div class="task ${t.status}" data-id="${t.id}">
+    <button class="st ${t.status}" data-cycle="${t.id}" title="Mudar status">${ico}</button>
+    <div class="tb"><div class="tt">${esc(t.titulo)}</div>
+      <div class="meta">${t.resp ? `<span class="chip resp">👤 ${esc(t.resp)}</span>` : (t.status!=='done' ? '<span class="chip none">sem responsável</span>' : '')}
+        ${t.status==='doing' ? '<span class="chip doing">em andamento</span>' : ''}${prazo}</div>
+      ${t.nota ? `<div class="nota">${esc(t.nota)}</div>` : ''}</div></div>`;
+}
+
+function renderCount(){
+  if (!evDate){ $('dias').textContent = '—'; $('dataEv').textContent = 'toque para definir a data'; return; }
+  const d = diasAte(evDate);
+  $('dias').textContent = d > 0 ? `${d} dia${d>1?'s':''}` : d === 0 ? 'É HOJE!' : 'Aconteceu';
+  $('dataEv').textContent = 'CRJ em ' + parseD(evDate).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+}
+
+/* ---------- interações ---------- */
+$('stages').onclick = e => { const b = e.target.closest('.stage'); if (!b) return; const v = +b.dataset.e; etapaSel = etapaSel===v ? 0 : v; render(); };
+['q','fStatus','fResp'].forEach(id => $(id).addEventListener('input', render));
+
+$('list').onclick = async e => {
+  const c = e.target.closest('[data-cycle]');
+  if (c){
+    e.stopPropagation();
+    const t = tasks.find(x=>x.id===c.dataset.cycle);
+    const next = {todo:'doing', doing:'done', done:'todo'}[t.status] || 'doing';
+    await TAREFAS.doc(t.id).update({status:next, atualizadoPor:getNome(), atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+    if (next==='done') toast('Feito! 🔥'); return;
+  }
+  const r = e.target.closest('.task'); if (r) openDlg(r.dataset.id);
+};
+
+$('iEtapa').innerHTML = [1,2,3,4].map(e=>`<option value="${e}">Etapa ${e} · ${ETAPAS[e].curto}</option>`).join('');
+$('iStatus').onclick = e => { const b = e.target.closest('button'); if (b) setStatus(b.dataset.v); };
+function setStatus(v){ statusSel = v; [...$('iStatus').children].forEach(b=>b.classList.toggle('on', b.dataset.v===v)); }
+
+function openDlg(id){
+  editId = id || null;
+  const t = id ? tasks.find(x=>x.id===id) : {etapa: etapaSel||1, area:'', titulo:'', status:'todo', resp:'', prazo:'', nota:''};
+  $('dlgTitle').textContent = id ? 'Editar tarefa' : 'Nova tarefa';
+  $('iTitulo').value = t.titulo; $('iEtapa').value = t.etapa; $('iArea').value = t.area;
+  $('iResp').value = t.resp||''; $('iPrazo').value = t.prazo||''; $('iNota').value = t.nota||'';
+  setStatus(t.status||'todo');
+  $('btnDel').style.display = id ? '' : 'none';
+  const quando = t.atualizadoEm?.toDate ? t.atualizadoEm.toDate().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '';
+  $('hist').textContent = id && t.atualizadoPor ? `Última atualização: ${t.atualizadoPor}${quando ? ' · ' + quando : ''}` : '';
+  $('dlg').showModal();
+}
+$('fab').onclick = () => openDlg();
+$('btnCancel').onclick = () => $('dlg').close();
+
+$('frm').onsubmit = async e => {
+  e.preventDefault();
+  const data = {
+    titulo: $('iTitulo').value.trim(), etapa: +$('iEtapa').value, area: $('iArea').value.trim() || 'Geral',
+    status: statusSel, resp: $('iResp').value.trim(), prazo: $('iPrazo').value, nota: $('iNota').value.trim(),
+    atualizadoPor: getNome(), atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  if (!data.titulo) return;
+  $('btnSave').disabled = true;
+  try {
+    if (editId) await TAREFAS.doc(editId).update(data);
+    else await TAREFAS.add({...data, ordem: Math.max(0, ...tasks.map(t=>t.ordem||0)) + 10});
+    $('dlg').close(); toast('Salvo');
+  } catch(err){ alert('Erro ao salvar: ' + err.message); }
+  $('btnSave').disabled = false;
+};
+
+$('btnDel').onclick = async () => {
+  const t = tasks.find(x=>x.id===editId);
+  if (!confirm(`Excluir a tarefa?\n\n"${t.titulo}"`)) return;
+  await TAREFAS.doc(editId).delete(); $('dlg').close(); toast('Tarefa excluída');
+};
+
+$('countBox').onclick = () => { $('iData').value = evDate || ''; $('dlgData').showModal(); };
+$('frmData').onsubmit = async e => {
+  e.preventDefault();
+  await CONFIG.set({dataEvento: $('iData').value}, {merge:true});
+  $('dlgData').close(); toast('Data salva');
+};
+
+/* ---------- resumo para WhatsApp ---------- */
+$('btnCopy').onclick = async () => {
+  const s = stats(tasks);
+  let txt = `*🔥 CRJ 2026 · ORGANIZAÇÃO*\n`;
+  if (evDate){ const d = diasAte(evDate); if (d > 0) txt += `Faltam *${d} dias*\n`; }
+  txt += `Progresso: *${s.p}%* (${s.f}/${s.n} feitas)\n`;
+  [1,2,3,4].forEach(e => {
+    const pend = tasks.filter(t=>t.etapa===e && t.status!=='done').sort(byOrdem);
+    const st = stats(tasks.filter(t=>t.etapa===e));
+    txt += `\n*ETAPA ${e} · ${ETAPAS[e].nome}* (${st.f}/${st.n})\n`;
+    if (!pend.length) { txt += `✅ Tudo feito!\n`; return; }
+    pend.forEach(t => {
+      txt += `${t.status==='doing' ? '🟡' : isLate(t) ? '🔴' : '⚪'} ${t.titulo}`;
+      txt += t.resp ? ` — _${t.resp}_` : ` — *precisa de responsável*`;
+      if (t.prazo) txt += ` (até ${fmtD(t.prazo)})`;
+      txt += '\n';
+    });
+  });
+  txt += `\n🔗 ${location.href.split('#')[0]}`;
+  try { await navigator.clipboard.writeText(txt); toast('Resumo copiado! Cole no grupo 📲'); }
+  catch(e){ prompt('Copie o resumo:', txt); }
+};
+
+getNome();
+</script>
+</body>
+</html>
