@@ -150,7 +150,7 @@
         details.sub-details[open] summary { margin-bottom: 12px; }
         .logo-checks { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
 
-        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+        .tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 12px; }
 
         .tabs button {
             border: 1px solid var(--line);
@@ -459,6 +459,22 @@
         .art .cd-side span:last-child { font-size: 1.25em; }
         .art .cd-today { font-family: 'Anton', sans-serif; font-size: 3em; line-height: .95; color: var(--accent); text-transform: uppercase; white-space: nowrap; }
 
+        /* em breve (teaser) */
+        .art .tz-big { font-family: 'Anton', sans-serif; font-size: 3.2em; line-height: .9; text-transform: uppercase; white-space: nowrap; }
+        .art .tz-ev { font-family: 'Anton', sans-serif; font-size: 1.15em; line-height: 1; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+        .art .secrets { display: flex; flex-direction: column; gap: .2em; margin: .12em 0 .06em; }
+        .art .secret { display: flex; align-items: center; gap: .3em; }
+        .art .secret small { flex: none; min-width: 8.6em; white-space: nowrap; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .27em; letter-spacing: .3em; text-transform: uppercase; color: rgba(var(--fg-rgb), .72); }
+        .art .redact { height: .56em; background: var(--accent); display: flex; align-items: center; padding: 0 .3em; transform: rotate(-1deg); }
+        .art .secret:nth-child(even) .redact { transform: rotate(.8deg); }
+        .art .redact span { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .2em; letter-spacing: .45em; color: #0a0a0a; white-space: nowrap; }
+        .art .tz-q { font-family: 'Anton', sans-serif; font-size: 5.4em; line-height: .86; color: var(--accent); }
+        .art .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .18em; }
+        .art .chip { border: .05em solid var(--accent); border-radius: 2em; padding: .12em .5em; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .27em; letter-spacing: .25em; text-transform: uppercase; }
+        .art .chip b { color: var(--accent); }
+        .art .tz-quote { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 1.05em; line-height: 1.08; text-transform: uppercase; margin: 0; }
+        .art .tz-ask { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .3em; letter-spacing: .3em; text-transform: uppercase; color: rgba(var(--fg-rgb), .7); }
+
         /* aniversários */
         .art .period { font-family: 'Anton', sans-serif; font-size: .5em; text-transform: uppercase; color: rgba(var(--fg-rgb), .55); letter-spacing: .02em; }
         .art .names { display: grid; grid-template-columns: 1fr; column-gap: .5em; row-gap: .16em; margin-top: .1em; }
@@ -749,6 +765,7 @@
                 <button data-tpl="aniver"><i>🎂</i>Aniversário</button>
                 <button data-tpl="versiculo"><i>📖</i>Versículo</button>
                 <button data-tpl="dia"><i>📋</i>Dia</button>
+                <button data-tpl="teaser"><i>👀</i>Em breve</button>
             </nav>
 
             <!-- EVENTO -->
@@ -1001,6 +1018,37 @@
                 </div>
             </div>
 
+            <!-- EM BREVE (TEASER) -->
+            <div class="card" data-panel="teaser" hidden>
+                <h2>Em breve / Vem aí</h2>
+                <div class="field">
+                    <label>Layout</label>
+                    <div class="seg layout-seg" data-seg="teaser.layout" style="margin:0">
+                        <button data-v="vemai">Vem aí (tarjas)</button>
+                        <button data-v="segredo">Segredo (?)</button>
+                        <button data-v="pista">Pista</button>
+                    </div>
+                </div>
+                <div class="row2">
+                    <div class="field"><label>Chamada</label><input type="text" data-k="teaser.kicker"></div>
+                    <div class="field"><label>Frase grande</label><input type="text" data-k="teaser.titulo"></div>
+                </div>
+                <div class="field"><label>Evento</label><input type="text" data-k="teaser.evento"></div>
+                <div class="field">
+                    <label>O que ainda é segredo (um por linha)</label>
+                    <textarea data-k="teaser.segredos" rows="3"></textarea>
+                    <div class="hint">Cada linha vira uma tarja (ou um selo, no layout Segredo).</div>
+                </div>
+                <div class="field">
+                    <label>Pista (layout Pista)</label>
+                    <textarea data-k="teaser.pista" rows="2"></textarea>
+                    <div class="hint">Use <code>*palavra*</code> para destacar. Cuidado para a pista não entregar o tema.</div>
+                </div>
+                <div class="field"><label>Data da revelação (opcional)</label><input type="date" data-k="teaser.revela"></div>
+                <div class="field"><label>Frase final (opcional)</label><textarea data-k="teaser.sub" rows="2"></textarea></div>
+                <div class="hint" id="tzHint"></div>
+            </div>
+
             <!-- APARÊNCIA -->
             <details class="card" open>
                 <summary>Aparência</summary>
@@ -1207,6 +1255,12 @@
                     msg: '“O Senhor te abençoe e te guarde.” Números 6:24'
                 },
                 versiculo: { kicker: 'Palavra do dia', texto: VERSICULOS[0].t, ref: VERSICULOS[0].r },
+                teaser: {
+                    layout: 'vemai', kicker: 'Em breve', titulo: 'Vem aí', evento: 'CRJ 2027',
+                    segredos: 'O tema\nA camisa', revela: iso(addDays(today(), 7)),
+                    pista: 'Uma oração que você *sabe de cor* desde criança.',
+                    sub: 'Fica de olho. Na próxima semana a gente revela.'
+                },
                 dia: {
                     layout: 'lista', kicker: 'Programação do dia', data: nextWeekday(6), local: 'Templo Sede · AD Patu/RN',
                     itens: '15h | Ensaio do louvor | Templo Sede\n17h | Círculo de oração | Sala de oração\n*19h30 | Culto de Jovens | Preletor: a confirmar',
@@ -1679,6 +1733,36 @@
                     ${g.sub ? `<div class="sub">${hl(g.sub)}</div>` : ''}`;
             },
 
+            teaser(s) {
+                const t = s.teaser, d = pd(t.revela);
+                const diff = d ? Math.round((d - today()) / 864e5) : null;
+                const segs = String(t.segredos || '').split('\n').map(x => x.trim()).filter(Boolean);
+                const quando = diff === null ? '' : diff > 1 ? `em ${diff} dias` : diff === 1 ? 'amanhã' : diff === 0 ? 'hoje' : '';
+                const revela = d ? `<div class="when">${dateBox(d)}<div class="info"><div class="l1">Revelação${quando ? ' ' + quando : ''}</div><div class="l2">${SEMANA[d.getDay()].charAt(0) + SEMANA[d.getDay()].slice(1).toLowerCase()}</div></div></div>` : '';
+                const sub = t.sub ? `<div class="sub">${hl(t.sub)}</div>` : '';
+                if (t.layout === 'segredo') return `
+                    <div class="main-in center">
+                    ${kicker(t.kicker)}
+                    <div class="tz-q">?</div>
+                    <div class="tz-big" data-fitw style="font-size:1.9em">${esc(t.titulo)}</div>
+                    <div class="tz-ev" data-fitw>${esc(t.evento)}</div>
+                    ${segs.length ? `<div class="chips">${segs.map(x => `<span class="chip">${esc(x)} <b>???</b></span>`).join('')}</div>` : ''}
+                    ${revela}${sub}
+                    </div>`;
+                if (t.layout === 'pista') return `
+                    ${kicker(t.kicker ? t.kicker + ' · Pista' : 'Pista')}
+                    <h1 class="tz-quote">“${hl(t.pista)}”</h1>
+                    <div class="tz-ask">Já sabe o que é?</div>
+                    <div class="tz-ev" data-fitw>${esc(t.evento)}</div>
+                    ${revela}${sub}`;
+                return `
+                    ${kicker(t.kicker)}
+                    <div class="tz-big" data-fitw>${esc(t.titulo)}</div>
+                    <div class="tz-ev" data-fitw>${esc(t.evento)}</div>
+                    ${segs.length ? `<div class="secrets">${segs.map((x, i) => `<div class="secret"><small>${esc(x)}</small><div class="redact" style="width:${[5.2, 3.9, 4.6, 3.4][i % 4]}em"><span>CONFIDENCIAL</span></div></div>`).join('')}</div>` : ''}
+                    ${revela}${sub}`;
+            },
+
             versiculo(s) {
                 const v = s.versiculo;
                 return `
@@ -1812,6 +1896,8 @@
             const d = pd(state.contagem.data);
             const diff = d ? Math.round((d - today()) / 864e5) : null;
             $('#cdHint').textContent = diff === null ? '' : diff < 0 ? 'Essa data já passou.' : `A arte mostra a contagem a partir de hoje (${dm(today())}). Gere de novo a cada dia.`;
+            const r = pd(state.teaser.revela), rd = r ? Math.round((r - today()) / 864e5) : null;
+            $('#tzHint').textContent = rd === null ? '' : rd < 0 ? 'A data da revelação já passou.' : `“Revelação em X dias” é contado a partir de hoje (${dm(today())}).`;
         }
 
         /* ================= LEGENDA ================= */
@@ -1856,6 +1942,16 @@
                 return `🎉 ${p.label.toUpperCase()} (${p.range.toLowerCase()})\n\n` +
                     list.map(m => `🎂 ${dm(m.dia)} · ${a.nomeCompleto ? titleCase(m.nome) : shortName(m.nome)}`).join('\n') +
                     `\n\n${plain(a.msg)}\n\nDeixe seus parabéns nos comentários! 👇${TAGS}`;
+            }
+            if (s.tpl === 'teaser') {
+                const t = s.teaser, d = pd(t.revela);
+                const segs = String(t.segredos || '').split('\n').map(x => x.trim()).filter(Boolean);
+                let c = `👀 ${plain(t.titulo).toUpperCase()}… ${plain(t.evento).toUpperCase()}\n\n`;
+                if (t.layout === 'pista' && t.pista) c += `🔎 Pista: “${plain(t.pista)}”\nAlguém arrisca? Comenta aí 👇\n\n`;
+                if (segs.length) c += segs.map(x => `🔒 ${x}: ???`).join('\n') + '\n\n';
+                if (d) c += `📅 Revelação: ${longDate(d).toLowerCase()}\n`;
+                c += t.sub ? `${plain(t.sub)}\n` : '';
+                return c + '\nAtiva as notificações pra não perder! 🔔' + TAGS;
             }
             if (s.tpl === 'dia') {
                 const g = s.dia, a = pd(g.data);
