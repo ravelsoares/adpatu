@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Área do Obreiro · AD Patu 80</title>
-    <meta name="description" content="Área do inscrito na EBO dos 80 anos da AD Patu: materiais, presença e certificado.">
+    <meta name="description" content="Área do inscrito na EBO dos 80 anos da AD Patu: presença e certificado.">
     <meta name="theme-color" content="#0f1f52">
     <link rel="icon" href="/images/80anos/logo-80.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,7 @@
         <section class="area-card" id="tela-entrada">
             <p class="eyebrow">EBO · Obreiros Aprovados</p>
             <h1>Área do Obreiro</h1>
-            <p class="area-sub">Informe o CPF usado na inscrição para ver sua presença, baixar os materiais e emitir o
-                certificado.</p>
+            <p class="area-sub">Informe o CPF usado na inscrição para ver sua presença e emitir o certificado.</p>
             <form id="form-cpf" class="area-form" novalidate>
                 <label for="cpf">CPF</label>
                 <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>
@@ -53,13 +52,6 @@
                 </div>
                 <p class="area-sub">O check-in é feito na recepção em cada dia da EBO. Informe seu nome ao chegar.</p>
                 <ul class="dias" id="p-dias"></ul>
-            </section>
-
-            <section class="area-card">
-                <div class="area-card-head">
-                    <h2>Materiais</h2>
-                </div>
-                <ul class="materiais" id="p-materiais"></ul>
             </section>
 
             <section class="area-card area-cert" id="p-cert">
@@ -153,20 +145,6 @@
                         + '<span class="dia-icone" aria-hidden="true">' + (estado === 'ok' ? '✓' : estado === 'falta' ? '–' : '') + '</span>'
                         + '<span class="dia-txt"><b>' + d.rotulo + ' · ' + d.tema + '</b><small>' + texto + '</small></span></li>';
                 }).join('');
-
-                // Materiais
-                var lista = document.getElementById('p-materiais');
-                var materiais = cfg.materiais.filter(function (m) { return /^(https?:\/\/|\/)/i.test(m.url || ''); });
-                if (!materiais.length) {
-                    lista.innerHTML = '<li class="vazio">Os materiais da EBO serão disponibilizados aqui.</li>';
-                } else {
-                    lista.innerHTML = materiais.map(function (m) {
-                        return '<li><a href="' + escaparHtml(m.url) + '" target="_blank" rel="noopener">'
-                            + '<span class="mat-icone" aria-hidden="true">↓</span>'
-                            + '<span><b>' + escaparHtml(m.titulo) + '</b>'
-                            + (m.descricao ? '<small>' + escaparHtml(m.descricao) + '</small>' : '') + '</span></a></li>';
-                    }).join('');
-                }
 
                 // Certificado
                 var corpo = document.getElementById('p-cert-corpo');
