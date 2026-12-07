@@ -120,6 +120,10 @@
         "destination": "/crj.html"
       },
       {
+        "source": "/umadcamp/crj2027",
+        "destination": "/crj-2027.html"
+      },
+      {
         "source": "/umadcamp/crj-tesouraria",
         "destination": "/tesouraria-crj.html"
       },

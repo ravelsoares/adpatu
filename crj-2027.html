@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CRJ 2027 · Venha o teu Reino</title>
+<meta name="description" content="CRJ 2027 · Venha o teu Reino (Mateus 6:10). Congresso de jovens da UMADCAMP em Patu/RN.">
+<meta name="theme-color" content="#f6e4c2">
+<meta property="og:title" content="CRJ 2027 · Venha o teu Reino">
+<meta property="og:description" content="Congresso de jovens da UMADCAMP em Patu/RN.">
+<meta property="og:image" content="/images/logo.png">
+<link rel="icon" href="/images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* CRJ 2027 · "Venha o teu Reino" (Mt 6:10) · linguagem de cartaz: papel creme, petróleo, dourado */
+:root{
+  --pet:#043e44; --pet2:#022a2e; --creme:#f6e4c2; --papel:#f0d9ae; --ouro:#b4751b; --ouro2:#d99a3d; --salvia:#7d9282;
+  --tinta:#043e44; --mut:#56706a; --pad:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--creme);color:var(--tinta);font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.5;overflow-x:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* grão de papel */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none}
+.caps{font-weight:700;font-size:11px;letter-spacing:.32em;text-transform:uppercase}
+.wrap{padding:0 var(--pad);max-width:640px;margin:0 auto;position:relative}
+.fit{display:block;width:max-content;white-space:nowrap}
+.etq{display:inline-block;background:var(--pet);color:var(--creme);padding:5px 9px 4px;font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.etq.ouro{background:var(--ouro)}
+.fita{position:absolute;width:86px;height:26px;background:rgba(246,228,194,.66);box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:3}
+
+/* ---------- barra do topo ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;align-items:center;gap:10px;padding:10px var(--pad);
+  padding-top:calc(10px + env(safe-area-inset-top));transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
+.top.solid{background:var(--creme);border-color:rgba(4,62,68,.18)}
+.top img{width:32px;height:32px;object-fit:contain}
+.top .marca{font-family:Anton;font-size:19px;letter-spacing:.04em}
+.top .sp{flex:1}
+.top .menu-btn{font-weight:800;font-size:12px;letter-spacing:.25em;padding:9px 0 9px 12px;display:flex;align-items:center;gap:8px}
+.top .menu-btn i{display:block;width:22px;height:2px;background:currentColor;box-shadow:0 6px 0 currentColor;margin-top:-6px}
+
+.menu{position:fixed;inset:0;z-index:150;background:var(--pet);color:var(--creme);padding:calc(70px + env(safe-area-inset-top)) var(--pad) 30px;
+  display:flex;flex-direction:column;justify-content:space-between;clip-path:inset(0 0 100% 0);transition:clip-path .45s cubic-bezier(.7,0,.2,1);visibility:hidden}
+.menu.open{clip-path:inset(0 0 0 0);visibility:visible}
+.menu .fechar{position:absolute;top:calc(16px + env(safe-area-inset-top));right:var(--pad);font-weight:800;font-size:12px;letter-spacing:.25em}
+.menu nav a{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid rgba(246,228,194,.18);padding:6px 0}
+.menu nav a small{font-weight:700;font-size:12px;color:var(--ouro2);min-width:22px}
+.menu nav a span{font-family:Anton;font-size:clamp(38px,12vw,64px);line-height:1.05;text-transform:uppercase}
+.menu .rod{font-size:13px;color:#a9bcb4}
+
+/* ---------- capa ---------- */
+.capa{position:relative;padding:calc(70px + env(safe-area-inset-top)) 0 0;overflow:hidden;min-height:100svh;display:flex;flex-direction:column}
+.capa .fundo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;padding-top:40px}
+.capa .fundo span{display:block;font-family:Anton;font-size:46vw;line-height:.82;color:transparent;-webkit-text-stroke:1.5px rgba(4,62,68,.08);white-space:nowrap;margin-left:-4vw}
+.lateral{position:absolute;top:120px;bottom:60px;width:20px;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lateral span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;font-size:10px;letter-spacing:.42em;white-space:nowrap;display:flex;align-items:center;gap:14px}
+.lateral span::after{content:"";display:block;width:1px;height:90px;background:var(--ouro)}
+.lateral.e{left:3px}.lateral.d{right:3px}.lateral.d span{transform:none}
+.capa .wrap{z-index:1;flex:1;width:100%;padding:0 28px}
+.capa .sobre{display:flex;justify-content:space-between;align-items:center;margin:10px 0 16px}
+.titulo{position:relative;font-weight:400}
+.titulo .l1,.titulo .l3{font-family:Anton;text-transform:uppercase;line-height:.84;position:relative;z-index:1;
+  opacity:0;transform:translateY(24px);animation:sobe .8s cubic-bezier(.2,.8,.2,1) forwards}
+.titulo .l3{animation-delay:.24s}
+.titulo .l2{display:flex;align-items:center;gap:12px;margin:.04em 0 .08em;position:relative;z-index:2;opacity:0;animation:sobe .8s .12s cubic-bezier(.2,.8,.2,1) forwards}
+.titulo .l2 .serif{font-size:clamp(54px,17vw,110px);line-height:.8;color:var(--ouro);transform:rotate(-4deg);display:inline-block}
+.titulo .l2 i{flex:1;height:2px;background:var(--pet)}
+@keyframes sobe{to{opacity:1;transform:none}}
+.raios{position:absolute;left:50%;top:70%;width:190%;aspect-ratio:1;translate:-50% -50%;z-index:0;pointer-events:none;animation:gira 140s linear infinite;opacity:.6}
+@keyframes gira{to{rotate:360deg}}
+.vers{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin:20px 0 0}
+.vers p{font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;line-height:1.7}
+.blocos{display:flex;flex-wrap:wrap;margin:22px 0 0}
+.blocos div{padding:10px 14px 9px;font-family:Anton;font-size:26px;line-height:1;text-transform:uppercase}
+.blocos .a{background:var(--pet);color:var(--creme)}
+.blocos .b{background:var(--ouro);color:var(--creme)}
+.blocos small{display:block;font-family:Archivo;font-weight:700;font-size:10px;letter-spacing:.25em;margin-bottom:5px;opacity:.75}
+.nota{font-size:12px;color:var(--mut);margin-top:7px}
+
+.falta{margin:26px 0 0;border-top:2px solid var(--pet);border-bottom:2px solid var(--pet);display:grid;grid-template-columns:auto repeat(4,1fr)}
+.falta .lbl{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:10px;letter-spacing:.3em;padding:8px 6px;background:var(--pet);color:var(--creme);text-align:center;text-transform:uppercase}
+.falta div{padding:10px 0 8px;text-align:center;border-left:1px solid rgba(4,62,68,.25)}
+.falta b{display:block;font-family:Anton;font-weight:400;font-size:clamp(34px,11vw,56px);line-height:1;font-variant-numeric:tabular-nums}
+.falta small{font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.falta-msg{font-family:'Instrument Serif';font-style:italic;font-size:21px;margin-top:8px;min-height:30px}
+
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 34px}
+.bt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;transition:transform .12s}
+.bt:active{transform:scale(.97)}
+.bt::after{content:"→";font-size:18px;letter-spacing:0}
+.bt.cheio{background:var(--pet);color:var(--creme)}
+.bt.ouro{background:var(--ouro);color:var(--creme)}
+.bt.linha{border:2px solid currentColor}
+.bt.creme{background:var(--creme);color:var(--pet)}
+.bt.full{width:100%}
+
+/* ---------- papel rasgado entre seções ---------- */
+.rasgo{height:18px;position:relative;z-index:2;margin-bottom:-1px}
+.rasgo.baixo{margin:-1px 0 0}
+
+/* ---------- seções ---------- */
+.sec{padding:44px 0 56px;position:relative;scroll-margin-top:40px}
+.sec.pet{background:var(--pet);color:var(--creme)}
+.sec.papel{background:var(--papel)}
+.cab{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:end;margin-bottom:24px}
+.cab .num{font-family:Anton;font-size:96px;line-height:.78;color:transparent;-webkit-text-stroke:1.5px var(--pet);grid-row:span 2}
+.pet .cab .num{-webkit-text-stroke-color:var(--ouro2)}
+.cab .caps{color:var(--ouro)}
+.pet .cab .caps{color:var(--ouro2)}
+.cab h2{font-family:Anton;font-weight:400;text-transform:uppercase;font-size:clamp(40px,12.5vw,72px);line-height:.95}
+.cab h2 .serif{color:var(--ouro);font-size:1.08em;line-height:.8}
+.pet .cab h2 .serif{color:var(--ouro2)}
+.texto{font-family:'Instrument Serif',Georgia,serif;font-size:23px;line-height:1.3}
+.texto em{color:var(--ouro2)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* tema · pai nosso */
+.pai{margin:30px 0 8px}
+.pai .ln{display:block;width:100%;text-align:left;font-weight:700;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;line-height:1.5;padding:7px 0;
+  color:rgba(246,228,194,.38);border-top:1px solid rgba(246,228,194,.12);transition:color .5s}
+.pai .ln.on{color:var(--creme)}
+.pai .ln.rei{font-family:Anton;font-weight:400;font-size:clamp(44px,14vw,84px);letter-spacing:0;line-height:.92;padding:10px 0 6px;color:rgba(217,154,61,.42)}
+.pai .ln.rei.on{color:var(--ouro2)}
+.pai .ref{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(246,228,194,.12);padding-top:14px}
+.ideias{margin-top:40px;counter-reset:i}
+.ideia{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:16px 0;border-top:1px solid rgba(246,228,194,.25)}
+.ideia::before{counter-increment:i;content:counter(i,upper-roman)".";font-family:'Instrument Serif';font-style:italic;font-size:30px;line-height:1;color:var(--ouro2)}
+.ideia h3{font-family:Anton;font-weight:400;font-size:28px;text-transform:uppercase;line-height:1}
+.ideia p{font-size:15px;color:#c8d6cf;margin-top:4px}
+
+/* programação */
+.dias{display:flex;border-top:2px solid var(--pet);border-bottom:2px solid var(--pet);margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:1 0 62px;padding:10px 4px 8px;text-align:center;border-left:1px solid rgba(4,62,68,.25);transition:background .2s,color .2s}
+.dia:first-child{border-left:0}
+.dia small{display:block;font-weight:800;font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+.dia b{display:block;font-family:Anton;font-weight:400;font-size:34px;line-height:1.05}
+.dia[aria-selected="true"]{background:var(--pet);color:var(--creme)}
+.dia[aria-selected="true"] small{color:var(--ouro2)}
+.item{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid rgba(4,62,68,.2);animation:sobe .45s both}
+.item .h{font-family:Anton;font-size:26px;line-height:1}
+.item h4{font-family:Anton;font-weight:400;font-size:24px;text-transform:uppercase;line-height:1.02}
+.item p{font-size:14px;color:var(--mut);margin-top:4px}
+.item.sigilo{cursor:pointer;user-select:none}
+.tarja{display:inline-block;background:var(--pet);vertical-align:top}
+.item.sigilo .h .tarja{width:46px;height:22px}
+.item.sigilo h4 .tarja{height:20px;margin:2px 6px 0 0}
+.item.sigilo.treme{animation:treme .4s}
+@keyframes treme{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.carimbo{display:inline-block;border:2px solid var(--ouro);color:var(--ouro);font-weight:800;font-size:11px;letter-spacing:.2em;padding:6px 10px;transform:rotate(-3deg);margin-top:22px;text-transform:uppercase}
+
+/* camisa */
+.vitrine{position:relative;background:#fbf3e2;margin:0 -2px 24px;padding:10px 10px 12px;transform:rotate(-1.2deg);box-shadow:0 14px 30px -18px rgba(0,0,0,.7)}
+.vitrine .fita.a{top:-12px;left:22px;transform:rotate(-8deg)}
+.vitrine .fita.b{top:-10px;right:20px;transform:rotate(6deg)}
+.foto{position:relative;aspect-ratio:1122/1402;overflow:hidden;background:var(--papel)}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.foto img[hidden]{display:block;opacity:0;transform:scale(1.04)}
+.foto .etq{position:absolute;left:10px;bottom:10px;z-index:2}
+.vitrine .leg{display:flex;justify-content:space-between;align-items:end;color:var(--pet);padding:8px 6px 0;border-top:1px solid rgba(4,62,68,.2);margin-top:6px}
+.vitrine .leg b{font-family:Anton;font-weight:400;font-size:20px;line-height:1}
+.vitrine .leg small{font-size:10px;color:var(--mut);letter-spacing:.15em;text-transform:uppercase}
+.esc{margin-top:18px}
+.esc > span{display:block;margin-bottom:8px;color:var(--ouro2)}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--creme)}
+.seg button{flex:1 0 auto;padding:12px 10px;font-weight:700;font-size:14px;border-left:2px solid var(--creme);display:flex;align-items:center;justify-content:center;gap:8px;min-width:50px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--creme);color:var(--pet)}
+.seg .sw{width:14px;height:14px;border:2px solid currentColor}
+.qtd{display:flex;align-items:center;border:2px solid var(--creme);width:max-content}
+.qtd button{width:52px;height:48px;font-size:24px;font-weight:700}
+.qtd b{font-family:Anton;font-weight:400;font-size:28px;min-width:52px;text-align:center;border-inline:2px solid var(--creme);line-height:48px}
+.conta{margin-top:26px;border-top:1px solid rgba(246,228,194,.3)}
+.conta div{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(246,228,194,.3);font-size:15px}
+.conta div b{font-family:Anton;font-weight:400;font-size:22px}
+.conta .tot b{font-size:46px;color:var(--ouro2);line-height:1}
+.aviso{font-family:'Instrument Serif';font-style:italic;font-size:20px;margin:16px 0 14px;line-height:1.3}
+.aviso b{font-family:Archivo;font-style:normal;font-size:16px;color:var(--ouro2)}
+.tams{font-family:Anton;font-size:26px;letter-spacing:.04em;line-height:1.1}
+.como{margin-top:28px;border-top:2px solid var(--creme);padding-top:18px}
+.como h3{font-family:Anton;font-weight:400;text-transform:uppercase;font-size:34px;line-height:1;margin-bottom:6px}
+.como .aviso{margin:8px 0 0}
+.como .aviso b{font-size:inherit;font-family:inherit;font-style:normal;color:var(--ouro2)}
+.fora{margin-top:22px;background:rgba(2,42,46,.55);border:1px dashed rgba(246,228,194,.35);padding:14px}
+.fora p{font-weight:700;margin-bottom:10px}
+.campo{display:block;width:100%;border-bottom:2px solid var(--creme);padding:12px 0;font-size:17px;margin-bottom:18px;outline:0}
+.campo::placeholder{color:#8fa9a3}
+
+/* teste */
+.teste{border:2px solid var(--pet);background:var(--creme)}
+.teste .barra{display:flex;justify-content:space-between;align-items:center;background:var(--pet);color:var(--creme);padding:8px 12px}
+.teste .barra i{font-style:normal;font-family:Anton;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+.teste .corpo{padding:18px 16px 20px;min-height:360px}
+.teste .pergunta{font-family:'Instrument Serif';font-size:30px;line-height:1.08;margin-bottom:16px}
+.teste .op{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 0;border-top:1px solid rgba(4,62,68,.2);font-size:16px;font-weight:500}
+.teste .op:nth-last-of-type(1){border-bottom:1px solid rgba(4,62,68,.2)}
+.teste .op span{width:36px;height:36px;border:2px solid var(--pet);display:grid;place-items:center;font-family:Anton;font-size:18px;transition:all .15s}
+.teste .op.sel span{background:var(--pet);color:var(--creme)}
+.teste .pts{display:flex;gap:5px;margin-top:18px}
+.teste .pts i{flex:1;height:4px;background:rgba(4,62,68,.18)}
+.teste .pts i.ok{background:var(--ouro)}
+.passa{background:var(--pet);color:var(--creme);padding:16px 16px 18px;position:relative;animation:sobe .5s both;overflow:hidden}
+.passa .t{display:flex;justify-content:space-between;font-weight:800;font-size:10px;letter-spacing:.28em;color:var(--ouro2);text-transform:uppercase;border-bottom:1px solid rgba(246,228,194,.2);padding-bottom:10px}
+.passa h3{font-family:Anton;font-weight:400;text-transform:uppercase;font-size:clamp(48px,14.5vw,74px);line-height:.86;margin:22px 0 4px;position:relative;z-index:1}
+.passa h3 .serif{display:block;font-size:.5em;color:var(--ouro2);line-height:1.1}
+.passa p{font-size:15px;color:#d5e0da;margin-top:12px}
+.passa blockquote{font-family:'Instrument Serif';font-style:italic;font-size:20px;line-height:1.25;border-left:2px solid var(--ouro2);padding-left:12px;margin:16px 0 4px}
+.passa cite{display:block;font-family:Archivo;font-style:normal;font-weight:800;font-size:10px;letter-spacing:.28em;color:var(--ouro2);margin-top:6px;text-transform:uppercase}
+.passa .selo{position:absolute;right:12px;top:40px;width:86px;height:86px;border:2px solid var(--ouro2);border-radius:50%;display:grid;place-items:center;text-align:center;
+  color:var(--ouro2);font-weight:800;font-size:9px;letter-spacing:.15em;transform:rotate(-14deg);opacity:.45;line-height:1.4}
+.passa .acoes{margin:18px 0 0}
+
+/* mala */
+.lista{background:#fbf3e2;position:relative;padding:24px 16px 16px 50px;transform:rotate(.8deg);
+  background-image:linear-gradient(transparent 0 46px,rgba(4,62,68,.13) 46px 47px);background-size:100% 47px;background-position:0 24px;
+  box-shadow:0 12px 24px -18px rgba(0,0,0,.45)}
+.lista::before{content:"";position:absolute;left:36px;top:0;bottom:0;width:1px;background:rgba(180,117,27,.55)}
+.lista .fita{top:-12px;left:50%;margin-left:-43px;transform:rotate(-3deg)}
+.lista label{display:flex;align-items:center;gap:14px;height:47px;cursor:pointer;font-size:17px;font-weight:500;margin-left:-38px}
+.lista input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid var(--pet);flex:0 0 auto;position:relative}
+.lista input:checked::after{content:"";position:absolute;left:4px;top:-10px;width:9px;height:20px;border:solid var(--ouro);border-width:0 4px 4px 0;transform:rotate(40deg)}
+.lista label:has(input:checked) span{text-decoration:line-through;text-decoration-color:var(--ouro);text-decoration-thickness:2px;color:var(--mut)}
+.prog{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 18px}
+.prog b{font-family:Anton;font-weight:400;font-size:44px;line-height:1}
+
+/* inscrição */
+.insc{background:var(--ouro);color:var(--creme);padding:24px 18px 20px;position:relative;overflow:hidden}
+.insc h3{font-family:Anton;font-weight:400;text-transform:uppercase;font-size:clamp(52px,16vw,88px);line-height:1.16;position:relative}
+.insc p{font-size:16px;margin:12px 0 18px;max-width:30ch;position:relative}
+.insc .selo{position:absolute;right:-6px;top:16px;width:112px;height:112px;border:3px solid var(--creme);border-radius:50%;display:grid;place-items:center;
+  text-align:center;font-family:Anton;font-size:22px;line-height:1;transform:rotate(16deg);opacity:.5}
+.convite{margin-top:34px;display:grid;gap:10px}
+.convite .texto{font-size:27px;margin-bottom:6px}
+
+/* dúvidas */
+.faq details{border-top:1px solid rgba(4,62,68,.25)}
+.faq details:last-child{border-bottom:1px solid rgba(4,62,68,.25)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;padding:16px 0;font-weight:700;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:Anton;font-size:26px;line-height:.8;color:var(--ouro);transition:transform .25s;flex:0 0 auto}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 18px;font-size:16px;color:#2c5653}
+
+/* rodapé */
+footer{background:var(--pet2);color:var(--creme);padding:40px 0 calc(28px + env(safe-area-inset-bottom));overflow:hidden}
+footer .gig{font-family:Anton;text-transform:uppercase;line-height:.86;color:var(--ouro2)}
+footer .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(246,228,194,.2);margin-top:22px;padding-top:16px;font-size:13px;color:#a9bcb4}
+footer .linha a{font-weight:700;color:var(--creme)}
+footer img{width:38px}
+
+.toast{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(18px + env(safe-area-inset-bottom));z-index:180;background:var(--pet);color:var(--creme);
+  padding:14px 16px;font-weight:600;font-size:14px;transform:translateY(160%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:600px;margin:0 auto;border-left:5px solid var(--ouro2)}
+.toast.show{transform:none}
+.papelzinho{position:fixed;top:-20px;z-index:190;pointer-events:none;width:8px;height:16px;animation:cai linear forwards}
+@keyframes cai{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+
+@media (min-width:700px){
+  .capa .fundo span{font-size:30vw}
+  .lateral.e{left:24px}.lateral.d{right:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <img src="/images/umadcamp/umadcamp-preto.png" alt="UMADCAMP">
+  <span class="marca">CRJ 2027</span>
+  <span class="sp"></span>
+  <button class="menu-btn" id="abrirMenu" aria-expanded="false" aria-controls="menu">MENU <i></i></button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <button class="fechar" id="fecharMenu">FECHAR ✕</button>
+  <nav>
+    <a href="#tema"><small>01</small><span>O tema</span></a>
+    <a href="#agenda"><small>02</small><span>Programação</span></a>
+    <a href="#camisa"><small>03</small><span>Camisa</span></a>
+    <a href="#teste-sec"><small>04</small><span>Teste</span></a>
+    <a href="#mala"><small>05</small><span>A mala</span></a>
+    <a href="#inscricao"><small>06</small><span>Inscrição</span></a>
+    <a href="#duvidas"><small>07</small><span>Dúvidas</span></a>
+  </nav>
+  <p class="rod">UMADCAMP · Patu/RN · @umadcamp_</p>
+</div>
+
+<!-- ================= CAPA ================= -->
+<section class="capa" id="inicio">
+  <div class="fundo" aria-hidden="true"><span>REINO</span><span>REINO</span><span>REINO</span></div>
+  <div class="lateral e" aria-hidden="true"><span>MATEUS 6:10</span></div>
+  <div class="lateral d" aria-hidden="true"><span>CRJ · 2027</span></div>
+
+  <div class="wrap">
+    <div class="sobre">
+      <span class="etq ouro">Congresso de jovens</span>
+      <span class="caps">UMADCAMP</span>
+    </div>
+
+    <h1 class="titulo">
+      <svg class="raios" viewBox="-100 -100 200 200" aria-hidden="true" id="raios"></svg>
+      <span class="l1 fit">Venha</span>
+      <span class="l2"><span class="serif">o teu</span><i></i></span>
+      <span class="l3 fit">Reino</span>
+    </h1>
+
+    <div class="vers">
+      <span class="etq">Mt 6:10</span>
+      <p>Seja feita a tua vontade, assim na terra como no céu.</p>
+    </div>
+
+    <div class="blocos">
+      <div class="a"><small>Quando</small><span id="quando">Carnaval 2027</span></div>
+      <div class="b"><small>Onde</small>Patu/RN</div>
+    </div>
+    <p class="nota" id="nota"></p>
+
+    <div class="falta" aria-live="polite">
+      <span class="lbl">Faltam</span>
+      <div><b id="cd">--</b><small>dias</small></div>
+      <div><b id="ch">--</b><small>horas</small></div>
+      <div><b id="cm">--</b><small>min</small></div>
+      <div><b id="cs">--</b><small>seg</small></div>
+    </div>
+    <p class="falta-msg" id="faltaMsg"></p>
+
+    <div class="acoes">
+      <a class="bt cheio" href="#camisa">Camisa</a>
+      <a class="bt linha" href="#tema">O tema</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 TEMA ================= -->
+<div class="rasgo" data-cor="#043e44"></div>
+<section class="sec pet" id="tema">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">01</span><span class="caps">O tema</span><h2>A oração <span class="serif">de cor</span></h2></div>
+    <p class="texto rv">A gente aprende o Pai Nosso criança e repete a vida inteira. Mas no meio dele tem um pedido perigoso: que o Reino de Deus <em>venha</em>. Na sua casa, na escola, no trabalho, no seu quarto. Que ele mande em tudo.</p>
+
+    <div class="pai rv">
+      <div id="linhas"></div>
+      <div class="ref">
+        <span class="caps" style="color:var(--ouro2)">Mateus 6:9-13</span>
+        <button class="bt creme" id="orar">Orar junto</button>
+      </div>
+    </div>
+
+    <div class="ideias">
+      <div class="ideia rv"><div><h3>Rendição</h3><p>Se o Reino é dele, o trono não é meu. Pedir "venha o teu Reino" é aceitar sair da cadeira.</p></div></div>
+      <div class="ideia rv"><div><h3>Vontade</h3><p>"Seja feita a tua vontade." É aí que o céu encosta na terra: quando alguém obedece.</p></div></div>
+      <div class="ideia rv"><div><h3>Missão</h3><p>O Reino é como um grão de mostarda. Começa pequeno e cresce até onde a gente leva.</p></div></div>
+    </div>
+  </div>
+</section>
+<div class="rasgo baixo" data-cor="#043e44" data-inv="1"></div>
+
+<!-- ================= 02 PROGRAMAÇÃO ================= -->
+<section class="sec" id="agenda">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">02</span><span class="caps">Programação</span><h2>Dia <span class="serif">a</span> dia</h2></div>
+    <div class="dias rv" id="dias" role="tablist"></div>
+    <div id="itens"></div>
+    <span class="carimbo rv">Revelado aos poucos no @umadcamp_</span>
+  </div>
+</section>
+
+<!-- ================= 03 CAMISA ================= -->
+<div class="rasgo" data-cor="#043e44"></div>
+<section class="sec pet" id="camisa">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">03</span><span class="caps">Camisa oficial</span><h2>Escolhe <span class="serif">a sua</span></h2></div>
+
+    <div class="vitrine rv">
+      <span class="fita a"></span><span class="fita b"></span>
+      <div class="foto">
+        <img data-foto="azul|Masculina" src="/images/crj2027/camisa-azul.jpg" alt="Camisa CRJ 2027 azul petróleo masculina, frente e costas">
+        <img data-foto="bege|Masculina" src="/images/crj2027/camisa-bege.jpg" alt="Camisa CRJ 2027 bege masculina, frente e costas" hidden>
+        <img data-foto="azul|Baby look" src="/images/crj2027/camisa-azul-babylook.jpg" alt="Camisa CRJ 2027 azul petróleo baby look, frente e costas" hidden>
+        <img data-foto="bege|Baby look" src="/images/crj2027/camisa-bege-babylook.jpg" alt="Camisa CRJ 2027 bege baby look, frente e costas" hidden>
+        <span class="etq ouro">Frente e costas</span>
+      </div>
+      <div class="leg"><b id="legenda">Azul petróleo · Masculina</b><small>R$ 45</small></div>
+    </div>
+
+    <div class="esc rv"><span class="caps">Cor</span>
+      <div class="seg" id="optCor">
+        <button aria-pressed="true" data-v="azul"><span class="sw" style="background:#043e44"></span>Azul petróleo</button>
+        <button aria-pressed="false" data-v="bege"><span class="sw" style="background:#e9d3a8"></span>Bege</button>
+      </div>
+    </div>
+    <div class="esc rv"><span class="caps">Modelo</span>
+      <div class="seg" id="optMod">
+        <button aria-pressed="true" data-v="Masculina">Masculina</button>
+        <button aria-pressed="false" data-v="Baby look">Baby look</button>
+      </div>
+    </div>
+    <div class="esc rv"><span class="caps">Tamanhos</span><p class="tams" id="tams"></p></div>
+
+    <div class="conta rv" id="conta"></div>
+
+    <div class="como rv">
+      <h3>Como pedir</h3>
+      <p class="aviso">Procure o <b>líder de jovens da sua congregação</b>. É com ele que você faz o pedido e paga.</p>
+      <p class="aviso">O pedido só entra na lista depois da 1ª parcela, até <b id="prazo">30/12</b>.</p>
+      <div class="fora">
+        <p>Não é do Campo Eclesiástico de Patu?</p>
+        <button class="bt ouro full" id="fora">Falar no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="rasgo baixo" data-cor="#043e44" data-inv="1"></div>
+
+<!-- ================= 04 TESTE ================= -->
+<section class="sec" id="teste-sec">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">04</span><span class="caps">Teste</span><h2>Qual é o seu <span class="serif">posto?</span></h2></div>
+    <div class="teste rv" id="teste"></div>
+  </div>
+</section>
+
+<!-- ================= 05 MALA ================= -->
+<section class="sec papel" id="mala">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">05</span><span class="caps">Checklist</span><h2>A <span class="serif">mala</span></h2></div>
+    <div class="prog rv"><span class="caps">Fica salvo no seu celular</span><b id="pct">0%</b></div>
+    <div class="lista rv" id="lista"><span class="fita"></span></div>
+  </div>
+</section>
+
+<!-- ================= 06 INSCRIÇÃO ================= -->
+<section class="sec" id="inscricao">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">06</span><span class="caps">Inscrição</span><h2>Sua <span class="serif">vaga</span></h2></div>
+    <div class="insc rv" id="insc"></div>
+    <div class="convite rv">
+      <p class="texto">Tem alguém que precisa ouvir isso. Chama.</p>
+      <button class="bt cheio" id="convidar">Mandar convite</button>
+      <button class="bt linha" id="copiar">Copiar link</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 DÚVIDAS ================= -->
+<section class="sec" id="duvidas" style="padding-top:10px">
+  <div class="wrap">
+    <div class="cab rv"><span class="num">07</span><span class="caps">Dúvidas</span><h2>Pergunta <span class="serif">aí</span></h2></div>
+    <div class="faq rv" id="faq"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="gig fit">Venha o teu</div>
+    <div class="gig fit" style="color:var(--creme)">Reino</div>
+    <div class="linha">
+      <img src="/images/logo.png" alt="UMADCAMP">
+      <span>CRJ 2027 · Patu/RN</span>
+      <a href="https://instagram.com/umadcamp_" target="_blank" rel="noopener">@umadcamp_</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ======================================================================
+   CONFIGURAÇÃO · edite aqui quando as informações forem confirmadas
+   ====================================================================== */
+const CONFIG = {
+  // Datas confirmadas (Carnaval 2027). Se a organização salvar a data em
+  // /umadcamp/crj-organizacao, a contagem usa a data de lá.
+  inicio: '2027-02-05', fim: '2027-02-09', horaAbertura: '19:00',
+  datasConfirmadas: true,
+  whatsapp: '558498397969',                 // número que recebe pedidos e dúvidas
+  camisa: { preco: 45, prazo1: '30/12', tamanhos: ['PP','P','M','G','GG','XGG'] },
+  inscricao: { aberta: false, valor: 60, link: '' },
+  // Programação: dia sem itens aparece com tarjas (sigilo).
+  // Exemplo de item: { hora:'19h', titulo:'Culto de abertura', quem:'Pr. Fulano' }
+  programacao: {
+    // '2027-02-05': [ { hora:'19h', titulo:'Culto de abertura', quem:'A confirmar' } ],
+  },
+};
+
+/* ====================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const pad = n => String(n).padStart(2, '0');
+const URL_SITE = location.origin + location.pathname;
+const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',').replace(',00', '');
+const parseDia = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const SEM = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const toast = (t, ms = 2400) => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), ms); };
+const wa = txt => window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`, '_blank');
+const waShare = txt => window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+const vibra = p => navigator.vibrate && navigator.vibrate(p);
+
+/* ---------- imagens: caminho absoluto no site, relativo ao abrir o arquivo direto ---------- */
+$$('img[src^="/images/"]').forEach(img => {
+  const rel = () => { img.onerror = null; img.src = img.getAttribute('src').slice(1); };
+  if (location.protocol === 'file:' || (img.complete && !img.naturalWidth)) rel(); else img.onerror = rel;
+});
+
+/* ---------- palavras do tamanho exato da largura ---------- */
+function ajusta() {
+  $$('.fit').forEach(el => {
+    const pai = el.parentElement, cs = getComputedStyle(pai);
+    const w = pai.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    el.style.fontSize = '100px';
+    el.style.fontSize = (100 * w / el.getBoundingClientRect().width * .995) + 'px';
+  });
+}
+ajusta(); document.fonts.ready.then(ajusta); addEventListener('resize', ajusta);
+
+/* ---------- raios atrás do título ---------- */
+$('#raios').innerHTML = Array.from({ length: 56 }, (_, i) => {
+  const a = i / 56 * Math.PI * 2, r1 = 20 + (i % 2) * 10;
+  return `<line x1="${(Math.cos(a) * r1).toFixed(2)}" y1="${(Math.sin(a) * r1).toFixed(2)}" x2="${(Math.cos(a) * 100).toFixed(2)}" y2="${(Math.sin(a) * 100).toFixed(2)}" stroke="#b4751b" stroke-width="${i % 2 ? .22 : .45}"/>`;
+}).join('');
+
+/* ---------- papel rasgado ---------- */
+$$('.rasgo').forEach((el, k) => {
+  const pts = []; let x = 100, seed = k * 97 + 13;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  while (x > 0) { pts.push(`${x.toFixed(1)}% ${(rnd() * 80 + 10).toFixed(0)}%`); x -= 1.5 + rnd() * 3; }
+  el.style.background = el.dataset.cor;
+  el.style.clipPath = el.dataset.inv
+    ? `polygon(0 0,100% 0,${pts.join(',')},0 50%)`
+    : `polygon(0 100%,100% 100%,${pts.join(',')},0 50%)`;
+});
+
+/* ---------- topo e menu ---------- */
+addEventListener('scroll', () => $('#top').classList.toggle('solid', scrollY > 40), { passive: true });
+const menu = $('#menu');
+const abre = v => { menu.classList.toggle('open', v); menu.setAttribute('aria-hidden', !v); $('#abrirMenu').setAttribute('aria-expanded', v); document.body.style.overflow = v ? 'hidden' : ''; };
+$('#abrirMenu').onclick = () => abre(true);
+$('#fecharMenu').onclick = () => abre(false);
+menu.addEventListener('click', e => { if (e.target.closest('a')) abre(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
+
+/* ---------- datas + contagem ---------- */
+let alvo, diaSel;
+function setDatas() {
+  const i = parseDia(CONFIG.inicio), f = parseDia(CONFIG.fim);
+  const [hh, mm] = CONFIG.horaAbertura.split(':').map(Number);
+  alvo = new Date(i.getFullYear(), i.getMonth(), i.getDate(), hh, mm);
+  $('#quando').textContent = i.getMonth() === f.getMonth()
+    ? `${pad(i.getDate())} a ${pad(f.getDate())} ${MES[f.getMonth()]}`
+    : `${pad(i.getDate())}/${pad(i.getMonth() + 1)} a ${pad(f.getDate())}/${pad(f.getMonth() + 1)}`;
+  $('#nota').textContent = CONFIG.datasConfirmadas ? '' : 'Datas previstas. A confirmação sai no @umadcamp_.';
+  renderDias();
+}
+function tick() {
+  const ms = alvo - Date.now();
+  const fimEv = parseDia(CONFIG.fim); fimEv.setHours(23, 59, 59);
+  if (ms <= 0) {
+    ['cd','ch','cm','cs'].forEach(k => $('#' + k).textContent = '00');
+    $('#faltaMsg').textContent = Date.now() < fimEv ? 'Está acontecendo agora.' : 'Foi lindo. O Reino continua.';
+    return;
+  }
+  const d = Math.floor(ms / 864e5);
+  $('#cd').textContent = pad(d);
+  $('#ch').textContent = pad(Math.floor(ms / 36e5) % 24);
+  $('#cm').textContent = pad(Math.floor(ms / 6e4) % 60);
+  $('#cs').textContent = pad(Math.floor(ms / 1e3) % 60);
+  $('#faltaMsg').textContent = d > 45 ? 'Dá tempo de chamar a turma toda.' : d > 20 ? 'Já garantiu a camisa?' : d > 7 ? 'Começa a separar a mala.' : d > 0 ? 'É logo ali.' : 'É hoje.';
+}
+setDatas(); tick(); setInterval(tick, 1000);
+
+// data salva pela organização (crj-config/geral.dataEvento), leitura pública
+fetch('https://firestore.googleapis.com/v1/projects/umadcamp-patu/databases/(default)/documents/crj-config/geral?key=AIzaSyCjQ4sgU_EmRi-RTrzchIS60bumYC-M9QQ')
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    const d = j && j.fields && j.fields.dataEvento && j.fields.dataEvento.stringValue;
+    if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d === CONFIG.inicio) return;
+    const dur = parseDia(CONFIG.fim) - parseDia(CONFIG.inicio);
+    CONFIG.fim = iso(new Date(parseDia(d).getTime() + dur)); CONFIG.inicio = d;
+    setDatas(); tick();
+  }).catch(() => {});
+
+/* ---------- Pai Nosso ---------- */
+const PAI = ['Pai nosso, que estás nos céus,','santificado seja o teu nome;','Venha o teu Reino','seja feita a tua vontade,','assim na terra como no céu;',
+  'o pão nosso de cada dia nos dá hoje;','e perdoa-nos as nossas dívidas,','assim como nós perdoamos aos nossos devedores;','e não nos induzas à tentação,','mas livra-nos do mal;',
+  'porque teu é o Reino, e o poder, e a glória, para sempre. Amém.'];
+$('#linhas').innerHTML = PAI.map((t, i) => `<button class="ln${i === 2 ? ' rei' : ''}">${t}</button>`).join('');
+$('#linhas').addEventListener('click', e => { const l = e.target.closest('.ln'); if (l) { l.classList.toggle('on'); if (l.classList.contains('rei')) vibra(20); } });
+let orando = false;
+$('#orar').onclick = async () => {
+  if (orando) return; orando = true;
+  const ls = $$('.ln'); ls.forEach(l => l.classList.remove('on'));
+  for (const l of ls) {
+    l.classList.add('on');
+    if (l.classList.contains('rei')) vibra([20, 40, 20]);
+    await new Promise(r => setTimeout(r, l.classList.contains('rei') ? 1800 : 850));
+  }
+  orando = false;
+};
+
+/* ---------- programação ---------- */
+const SIGILO = ['Ainda não. Segura a ansiedade.', 'Está sob sigilo. Fica de olho no @umadcamp_.', 'Quem revela é a organização, não o site.', 'Tenta de novo semana que vem.', 'Paciência também é fruto do Espírito.'];
+let sig = 0;
+function renderDias() {
+  const i = parseDia(CONFIG.inicio), f = parseDia(CONFIG.fim), dias = [];
+  for (let d = new Date(i); d <= f; d.setDate(d.getDate() + 1)) dias.push(new Date(d));
+  if (!diaSel || !dias.some(d => iso(d) === diaSel)) diaSel = iso(dias[0]);
+  $('#dias').innerHTML = dias.map(d => `<button class="dia" role="tab" aria-selected="${iso(d) === diaSel}" data-d="${iso(d)}"><small>${SEM[d.getDay()]}</small><b>${pad(d.getDate())}</b></button>`).join('');
+  const itens = CONFIG.programacao[diaSel] || [];
+  $('#itens').innerHTML = itens.length
+    ? itens.map((x, k) => `<div class="item" style="animation-delay:${k * .06}s"><span class="h">${x.hora}</span><div><h4>${x.titulo}</h4><p>${x.quem || ''}</p></div></div>`).join('')
+    : [[110, 70], [80, 120], [140, 40]].map(([a, b], k) => `<div class="item sigilo" style="animation-delay:${k * .06}s"><span class="h"><span class="tarja"></span></span>
+        <div><h4><span class="tarja" style="width:${a}px"></span><span class="tarja" style="width:${b}px"></span></h4><p>${k === 0 ? 'Toque pra tentar ver' : 'Em breve'}</p></div></div>`).join('');
+}
+$('#dias').addEventListener('click', e => { const b = e.target.closest('.dia'); if (b) { diaSel = b.dataset.d; renderDias(); } });
+$('#itens').addEventListener('click', e => {
+  const it = e.target.closest('.sigilo'); if (!it) return;
+  it.classList.remove('treme'); void it.offsetWidth; it.classList.add('treme'); vibra(25);
+  toast(SIGILO[sig++ % SIGILO.length]);
+});
+
+/* ---------- camisa ---------- */
+const COR = {
+  azul: { fill: '#043e44', stroke: '#022a2e', txt: '#f6e4c2', ouro: '#d99a3d', nome: 'Azul petróleo', emo: '💙' },
+  bege: { fill: '#e9d3a8', stroke: '#a8895a', txt: '#043e44', ouro: '#b4751b', nome: 'Bege', emo: '🤎' }
+};
+// Mostruário: a pessoa vê cor e modelo; o pedido é feito com o líder da congregação
+const pedido = { cor: 'azul', mod: 'Masculina' };
+$('#tams').textContent = CONFIG.camisa.tamanhos.join(' · ');
+$('#prazo').textContent = CONFIG.camisa.prazo1;
+$('#conta').innerHTML = `<div><span>1ª parcela, até ${CONFIG.camisa.prazo1}</span><b>${brl(25)}</b></div>
+  <div><span>2ª parcela</span><b>${brl(CONFIG.camisa.preco - 25)}</b></div><div class="tot"><span>Cada camisa</span><b>${brl(CONFIG.camisa.preco)}</b></div>`;
+function renderCamisa() {
+  const c = COR[pedido.cor];
+  $$('[data-foto]').forEach(img => img.hidden = img.dataset.foto !== `${pedido.cor}|${pedido.mod}`);
+  $('#legenda').textContent = `${c.nome} · ${pedido.mod}`;
+}
+function grupo(id, chave) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pedido[chave] = b.dataset.v;
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderCamisa();
+  });
+}
+grupo('#optCor', 'cor'); grupo('#optMod', 'mod');
+$('#fora').onclick = () => wa('Oi! Não sou do Campo Eclesiástico de Patu e quero saber como comprar a camisa do CRJ 2027.');
+renderCamisa();
+
+/* ---------- teste ---------- */
+const PERG = [
+  { q: 'Sábado à noite, nada marcado. Você…', a: ['chama a galera pra louvar na casa de alguém', 'vai atrás daquele amigo que sumiu da igreja', 'abre a Bíblia e se perde nas referências', 'passa um tempão orando pelo pessoal'] },
+  { q: 'No grupo da juventude, você é quem…', a: ['manda áudio cantando o hino de domingo', 'chama os novatos no privado', 'manda o versículo com o contexto inteiro', 'responde "tô orando" e ora mesmo'] },
+  { q: 'Se tivesse um dom de nascença, seria…', a: ['fazer o lugar inteiro adorar', 'puxar conversa com qualquer pessoa', 'lembrar onde está cada versículo', 'não largar uma oração por nada'] },
+  { q: 'Qual personagem tem mais a sua cara?', a: ['Davi, com a harpa', 'Filipe, correndo atrás da carruagem', 'Esdras, debruçado na Lei', 'Ana, orando no templo'] },
+  { q: 'No culto do CRJ você vai estar…', a: ['lá na frente, perto do altar', 'no meio da galera, fazendo amizade', 'com o caderno anotando tudo', 'na sala de oração antes de começar'] }
+];
+const RES = [
+  { nome: 'Adorador', txt: 'O seu lugar é perto do altar. Quando você adora, lembra todo mundo de quem é o trono.', v: 'Cantai ao Senhor um cântico novo; cantai ao Senhor, toda a terra.', r: 'Salmos 96:1' },
+  { nome: 'Embaixador', txt: 'Você leva o Reino pra fora das quatro paredes. Gente nova, conversa difícil, convite pro culto: é com você.', v: 'De sorte que somos embaixadores da parte de Cristo.', r: '2 Coríntios 5:20' },
+  { nome: 'Escriba', txt: 'Você gosta de entender a Palavra a fundo, e sempre tem algo novo e antigo pra dividir com a turma.', v: 'Todo escriba instruído acerca do reino dos céus é semelhante a um pai de família que tira do seu tesouro coisas novas e velhas.', r: 'Mateus 13:52' },
+  { nome: 'Intercessor', txt: 'Muita vitória da galera começou nos seus joelhos, mesmo que ninguém saiba.', v: 'A oração feita por um justo pode muito em seus efeitos.', r: 'Tiago 5:16' }
+];
+let qi = 0, pts = [0, 0, 0, 0];
+function teste() {
+  const box = $('#teste');
+  if (qi < PERG.length) {
+    const p = PERG[qi];
+    box.innerHTML = `<div class="barra"><i>Teste do Reino</i><span class="caps">${pad(qi + 1)} / ${pad(PERG.length)}</span></div>
+      <div class="corpo"><p class="pergunta">${p.q}</p>${p.a.map((t, k) => `<button class="op" data-k="${k}"><span>${'ABCD'[k]}</span>${t}</button>`).join('')}
+      <div class="pts">${PERG.map((_, k) => `<i class="${k < qi ? 'ok' : ''}"></i>`).join('')}</div></div>`;
+    return;
+  }
+  const r = RES[pts.indexOf(Math.max(...pts))];
+  const n = String(Math.floor(Math.random() * 9000) + 1000);
+  box.innerHTML = `<div class="passa">
+    <div class="t"><span>Cidadania do Reino</span><span>Nº ${n}</span></div>
+    <div class="selo">CRJ<br>2027<br>MT 6:10</div>
+    <h3><span class="serif">o seu posto é</span>${r.nome}</h3>
+    <p>${r.txt}</p>
+    <blockquote>${r.v}<cite>${r.r}</cite></blockquote>
+    <div class="acoes"><button class="bt ouro" id="tShare">Mandar</button><button class="bt linha" id="tRe">Refazer</button></div></div>`;
+  papel();
+  $('#tShare').onclick = () => compartilhar(`Fiz o teste do CRJ 2027 e meu posto no Reino é *${r.nome.toUpperCase()}*.\nFaz o seu: ${URL_SITE}#teste-sec`);
+  $('#tRe').onclick = () => { qi = 0; pts = [0, 0, 0, 0]; teste(); };
+}
+$('#teste').addEventListener('click', e => {
+  const b = e.target.closest('.op'); if (!b || b.classList.contains('sel')) return;
+  b.classList.add('sel'); pts[+b.dataset.k]++;
+  setTimeout(() => { qi++; teste(); }, 260);
+});
+teste();
+
+/* ---------- mala ---------- */
+const MALA = ['Bíblia', 'Caderno e caneta', 'Camisa do CRJ', 'Roupa para os cultos', 'Colchonete e roupa de cama', 'Toalha e higiene', 'Carregador', 'Garrafinha de água', 'Remédios que você usa', 'Disposição pro que Deus vai fazer'];
+const marc = JSON.parse(localStorage.getItem('crj27-mala') || '[]');
+$('#lista').insertAdjacentHTML('beforeend', MALA.map((t, i) => `<label><input type="checkbox" data-i="${i}" ${marc.includes(i) ? 'checked' : ''}><span>${t}</span></label>`).join(''));
+function mala(festa) {
+  const ch = $$('#lista input').filter(x => x.checked).map(x => +x.dataset.i);
+  localStorage.setItem('crj27-mala', JSON.stringify(ch));
+  const p = Math.round(ch.length / MALA.length * 100);
+  $('#pct').textContent = p + '%';
+  if (festa && p === 100) { papel(); toast('Mala pronta. Agora é só chegar.'); }
+}
+$('#lista').addEventListener('change', () => mala(true));
+mala(false);
+
+/* ---------- inscrição ---------- */
+(() => {
+  const I = CONFIG.inscricao;
+  $('#insc').innerHTML = I.aberta
+    ? `<h3>Inscrições abertas</h3><p>${I.valor ? `Valor: <b>${brl(I.valor)}</b>. ` : ''}Garanta a sua antes que acabe.</p><button class="bt cheio" id="inscBt">Fazer inscrição</button>`
+    : `<div class="selo">EM<br>BREVE</div><h3>Ainda<br>não abriu</h3><p>${I.valor ? `A inscrição custa <b>${brl(I.valor)}</b>. Como se inscrever sai logo.` : 'Valor e forma de inscrição saem logo.'} Quer saber primeiro?</p><button class="bt cheio" id="inscBt">Me avisa</button>`;
+  $('#inscBt').onclick = () => I.aberta && I.link ? window.open(I.link, '_blank')
+    : wa(I.aberta ? 'Oi! Quero fazer minha inscrição no CRJ 2027.' : 'Oi! Quero ser avisado(a) quando abrirem as inscrições do CRJ 2027.');
+})();
+
+/* ---------- compartilhar ---------- */
+async function compartilhar(txt) {
+  if (navigator.share) { try { await navigator.share({ title: 'CRJ 2027 · Venha o teu Reino', text: txt }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  waShare(txt);
+}
+$('#convidar').onclick = () => compartilhar(`*CRJ 2027 · Venha o teu Reino*\nBora comigo pro congresso de jovens da UMADCAMP em Patu/RN?\n${URL_SITE}`);
+$('#copiar').onclick = async () => { try { await navigator.clipboard.writeText(URL_SITE); toast('Link copiado.'); } catch { prompt('Copie o link:', URL_SITE); } };
+
+/* ---------- dúvidas ---------- */
+const FAQ = [
+  ['Quando e onde vai ser?', () => `Em Patu/RN, de ${$('#quando').textContent} de ${parseDia(CONFIG.inicio).getFullYear()}.${CONFIG.datasConfirmadas ? '' : ' As datas ainda são previstas; a confirmação sai no @umadcamp_.'}`],
+  ['Quanto custa a inscrição?', () => CONFIG.inscricao.valor ? `${brl(CONFIG.inscricao.valor)}.${CONFIG.inscricao.aberta ? '' : ' As inscrições ainda não abriram; toque em "Me avisa" na parte de inscrição.'}` : 'O valor ainda vai ser divulgado. Toque em "Me avisa" na parte de inscrição.'],
+  ['Como compro a camisa?', () => `Com o líder de jovens da sua congregação. Cada uma custa ${brl(CONFIG.camisa.preco)}, em 2 parcelas (${brl(25)} + ${brl(CONFIG.camisa.preco - 25)}). O pedido só entra na lista depois da 1ª, até ${CONFIG.camisa.prazo1}. Se você não é do Campo Eclesiástico de Patu, fale com a gente pelo botão na parte da camisa.`],
+  ['Quais cores tem a camisa?', () => 'Azul petróleo e bege, nos modelos Masculina e Baby look.'],
+  ['Posso levar alguém que não é da igreja?', () => 'Deve. O convite é pra todo mundo.'],
+  ['O que levar?', () => 'Tem um checklist aqui na página, na parte "A mala". Ele fica salvo no seu celular.']
+];
+$('#faq').innerHTML = FAQ.map(([q]) => `<details><summary>${q}</summary><p></p></details>`).join('');
+$('#faq').addEventListener('toggle', e => { if (e.target.open) e.target.querySelector('p').textContent = FAQ[$$('#faq details').indexOf(e.target)][1](); }, true);
+
+/* ---------- papel picado ---------- */
+function papel(n = 60) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cores = ['#b4751b', '#d99a3d', '#043e44', '#7d9282', '#f6e4c2'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'papelzinho';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cores[i % 5]};--dx:${(Math.random() - .5) * 220}px;--r:${Math.random() * 900}deg;animation-duration:${2 + Math.random() * 1.6}s;animation-delay:${Math.random() * .3}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
+  }
+}
+
+/* ---------- aparecer ao rolar ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+$$('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
