@@ -23,6 +23,7 @@ service cloud.firestore {
     match /ebd_videos/{doc}         { allow read, write: if true; }
     match /crj-tarefas/{doc}        { allow read, write: if true; }  // organização do CRJ (organizacao-crj.html)
     match /crj-config/{doc}         { allow read, write: if true; }  // data do evento
+    match /crj-tesouraria/{doc}     { allow read, write: if true; }  // camisas por cidade (tesouraria-crj.html)
 
     // ============================================================
     //  CENTRAL DO AMOR (com login Google)

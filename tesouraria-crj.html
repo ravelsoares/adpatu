@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tesouraria · Camisas CRJ 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#043e44">
+<link rel="icon" href="/images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Identidade CRJ 2027 · "Venha o teu Reino": verde-petróleo, creme e dourado */
+:root{
+  --bg:#f6e4c2; --card:#fbf0da; --card2:#f0dcb6; --line:#dcc9a3;
+  --pet:#043e44; --pet2:#0a5860; --ouro:#b4751b; --ouro2:#e0a64a; --mut:#5f7a72; --salvia:#7d9282;
+  --ok:#2f7d4f; --meio:#b4751b; --nao:#b23a2e; --bege:#e9d3a8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--pet);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+.anton{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.3px}
+
+header{display:flex;align-items:center;gap:12px;padding:18px 0 14px}
+header img{width:46px;height:46px;object-fit:contain}
+header h1{font-family:Anton;font-weight:400;font-size:30px;line-height:1}
+header h1 span{color:var(--ouro)}
+header p{color:var(--mut);font-size:13px}
+.sync{margin-left:auto;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--salvia)}
+.sync.on i{background:var(--ok)} .sync.off i{background:var(--nao)}
+
+h2{font-family:Anton;font-weight:400;font-size:22px;margin:26px 0 10px;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ouro);padding-bottom:5px}
+h2 small{font-family:Inter;font-size:12px;color:var(--mut);margin-left:auto;font-weight:500}
+h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro);margin:20px 0 8px}
+
+.hero{background:var(--pet);color:var(--bg);border-radius:18px;padding:18px;display:grid;gap:14px}
+.hero .lbl{color:#b9c9bf}
+.big{font-family:Anton;font-weight:400;font-size:40px;line-height:1}
+.big small{font-size:20px;opacity:.6}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.bar{height:10px;border-radius:9px;background:rgba(246,228,194,.18);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ouro),var(--ouro2))}
+.hero .linha{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfdcd3;margin-top:6px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio div{background:rgba(246,228,194,.08);border-radius:12px;padding:10px}
+.trio b{display:block;font-family:Anton;font-weight:400;font-size:21px;line-height:1.1;margin-top:3px}
+.trio .r b{color:#8fd3a8} .trio .f b{color:var(--ouro2)}
+
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card .big{font-size:30px;margin-top:4px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(4,62,68,.35);vertical-align:-1px;margin-right:5px}
+
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--pet);border-color:var(--pet);color:var(--bg)}
+.btn.ouro{background:var(--ouro);border-color:var(--ouro);color:#fff}
+.btn.perigo{background:none;border-color:var(--nao);color:var(--nao)}
+.btn.mini{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.45}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acoes .btn{flex:1 1 auto}
+
+.tabela{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.tabela th,.tabela td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.tabela th{background:var(--pet);color:var(--bg);font-size:11px;font-weight:700;letter-spacing:.04em}
+.tabela td:first-child,.tabela th:first-child{text-align:left;padding-left:10px}
+.tabela tfoot td{font-weight:800;background:var(--card2)}
+.tabela .z{color:#c9b892}
+.scroll{overflow-x:auto;border-radius:12px}
+
+.cidades{display:grid;gap:8px}
+.cid{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+.cid b{font-size:16px}
+.cid .n{font-family:Anton;font-size:26px;line-height:1;text-align:right}
+.cid .n small{display:block;font-family:Inter;font-size:10px;color:var(--mut);font-weight:700;letter-spacing:.08em}
+.cid .sub{font-size:12px;color:var(--mut)}
+.cid .mbar{grid-column:1/-1;height:5px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:6px}
+.cid .mbar i{display:block;height:100%;background:var(--ok)}
+.st{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px}
+.st-ok{background:rgba(47,125,79,.14);color:var(--ok)} .st-meio{background:rgba(180,117,27,.16);color:var(--meio)} .st-nao{background:rgba(178,58,46,.12);color:var(--nao)}
+.vazio{color:var(--mut);text-align:center;padding:26px 10px;font-size:14px}
+.nova{display:flex;gap:8px;margin-top:10px}
+.nova input{flex:1;min-width:0}
+
+input.c,select.c,textarea.c{width:100%;background:#fffaf0;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:15px}
+textarea.c{min-height:150px;resize:vertical;font-size:14px;line-height:1.45}
+input.c:focus,select.c:focus,textarea.c:focus{outline:2px solid var(--ouro);outline-offset:0}
+label.l{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+
+/* ---------- tela da cidade ---------- */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:110px}
+.sheet.open{transform:none}
+.sheet .topo{position:sticky;top:0;z-index:5;background:var(--pet);color:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top))}
+.sheet .topo button{background:none;border:0;color:var(--bg);font-weight:700;font-size:15px;padding:4px 2px}
+.sheet .topo h2{border:0;margin:0;padding:0;font-size:24px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resumo-cid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.resumo-cid .card .big{font-size:26px}
+.abas{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px}
+.abas button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-weight:700;font-size:13px;color:var(--mut)}
+.abas button[aria-pressed="true"]{background:var(--pet);color:var(--bg)}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.dica{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px}
+.check input{margin-top:3px;width:16px;height:16px;accent-color:var(--pet)}
+
+.prev{margin-top:12px}
+.prev .it{display:grid;grid-template-columns:1fr 56px 88px 44px 26px;gap:5px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.prev .it input,.prev .it select{width:100%;border:1px solid var(--line);background:#fffaf0;border-radius:8px;padding:6px 5px;font-size:13px}
+.prev .it .x{border:0;background:none;color:var(--nao);font-size:18px}
+.prev .it.ruim select.vazio-sel{border-color:var(--nao);background:#fbe3df}
+.prev .cab{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;border:0}
+.ign{background:#fbe9c4;border:1px solid var(--ouro);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12.5px}
+.ign b{color:var(--ouro)}
+.ign li{margin:3px 0 0 16px;color:#6b5a3a;word-break:break-word}
+
+.grade{width:100%;border-collapse:collapse}
+.grade th{font-size:11px;color:var(--mut);font-weight:800;padding:4px;text-align:center}
+.grade td{padding:4px 2px;text-align:center;border-top:1px solid var(--line)}
+.grade td:first-child{font-weight:800;text-align:left;padding-left:4px;width:46px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fffaf0;overflow:hidden}
+.step button{border:0;background:none;width:34px;height:34px;font-size:18px;font-weight:700;color:var(--pet)}
+.step b{min-width:26px;font-family:Anton;font-weight:400;font-size:18px}
+.step b.z{color:#c9b892}
+
+.pessoas .p{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pessoas .p:last-child{border:0}
+.pessoas .p .nm{flex:1;min-width:0}
+.pessoas .p .nm b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pessoas .p .nm span{font-size:12px;color:var(--mut)}
+.pessoas .p button{border:0;background:none;font-size:15px;padding:6px;color:var(--mut)}
+.form-p{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.form-p .full{grid-column:1/-1}
+
+.pag .pg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pag .pg:last-child{border:0}
+.pag .pg b{font-family:Anton;font-weight:400;font-size:20px;min-width:84px}
+.pag .pg span{flex:1;font-size:13px;color:var(--mut)}
+.pag .pg button{border:0;background:none;color:var(--nao);font-size:16px}
+.form-pg{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.form-pg .full{grid-column:1/-1}
+
+.toast{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;max-width:520px;margin:0 auto;background:var(--pet);color:var(--bg);
+  border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;transform:translateY(160%);transition:transform .25s}
+.toast.show{transform:none}
+
+@media (min-width:700px){
+  .cards{grid-template-columns:repeat(4,1fr)}
+  .resumo-cid{grid-template-columns:repeat(4,1fr)}
+  .hero{grid-template-columns:1.2fr 1fr;align-items:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/images/umadcamp/umadcamp-preto.png" alt="UMADCAMP">
+    <div>
+      <h1>Tesouraria <span>CRJ 2027</span></h1>
+      <p>Camisas por cidade · pedidos e pagamentos</p>
+    </div>
+    <span class="sync" id="sync"><i></i><span>conectando</span></span>
+  </header>
+  <main id="home"><p class="vazio">Carregando…</p></main>
+</div>
+
+<section class="sheet" id="sheet" aria-hidden="true"></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+/* =================== REGRAS =================== */
+const META = 150;
+const PRECO = 45;            // cada camisa
+const P1_UMA = 25;           // 1ª parcela de quem pede 1 camisa (2ª = 20)
+const PRAZO_P1 = '30/12';
+const CORES = [
+  { id: 'azul', nome: 'Azul petróleo', emo: '💙', css: '#043e44' },
+  { id: 'bege', nome: 'Bege', emo: '🤎', css: '#e9d3a8' }
+];
+const MODELOS = ['Masculina', 'Baby look'];
+const TAMS_BASE = ['PP', 'P', 'M', 'G', 'GG', 'XGG'];
+const TAMS = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EG', 'EGG', 'G1', 'G2', 'G3', 'G4'];
+
+/* =================== FIREBASE =================== */
+firebase.initializeApp({
+  apiKey: "AIzaSyCjQ4sgU_EmRi-RTrzchIS60bumYC-M9QQ",
+  authDomain: "umadcamp-patu.firebaseapp.com",
+  projectId: "umadcamp-patu",
+  storageBucket: "umadcamp-patu.firebasestorage.app",
+  messagingSenderId: "1043102355965",
+  appId: "1:1043102355965:web:734bcffb30d37a7d2b8994"
+});
+const db = firebase.firestore();
+const COL = db.collection('crj-tesouraria');
+
+/* =================== UTIL =================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reais = v => 'R$ ' + (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const uid = () => Math.random().toString(36).slice(2, 10);
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+const soma = (l, f) => l.reduce((s, x) => s + f(x), 0);
+const sem = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const corDe = id => CORES.find(c => c.id === id);
+function toast(t, ms = 2200) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), ms); }
+function copiar(txt, msg = 'Copiado. É só colar no WhatsApp.') {
+  const ok = () => toast(msg);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, () => { reserva(txt); ok(); });
+  else { reserva(txt); ok(); }
+}
+function reserva(txt) { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) { } t.remove(); }
+
+/* =================== CONTAS =================== */
+// Todos os itens de uma cidade: pessoas com nome + quantidades sem nome
+function itens(c) {
+  const l = (c.pessoas || []).map(p => ({ ...p }));
+  Object.entries(c.avulsas || {}).forEach(([k, q]) => { if (q > 0) { const [mod, cor, tam] = k.split('|'); l.push({ nome: '', mod, cor, tam, qtd: q }); } });
+  return l;
+}
+const qtdCidade = c => soma(itens(c), i => i.qtd);
+const pagoCidade = c => soma(c.pagamentos || [], p => +p.valor || 0);
+// 1ª parcela: por pessoa (1 camisa = 25; mais camisas = metade); sem nome conta como 1 camisa por pessoa
+function p1Cidade(c) {
+  return soma(c.pessoas || [], p => p.qtd === 1 ? P1_UMA : p.qtd * PRECO / 2)
+    + soma(Object.values(c.avulsas || {}), q => (q || 0) * P1_UMA);
+}
+function status(c) {
+  const dev = qtdCidade(c) * PRECO, pg = pagoCidade(c);
+  if (dev > 0 && pg >= dev) return 'ok';
+  if (pg > 0) return 'meio';
+  return 'nao';
+}
+const ROT = { ok: 'Quitado', meio: 'Pagou parte', nao: 'Sem pagamento' };
+
+/* =================== LEITURA DE MENSAGEM =================== */
+const RE_AZUL_EMO = /💙|🔵|🩵|🟦/gu, RE_BEGE_EMO = /🤎|🟤|🟫/gu;
+const RE_EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+const PAL_AZUL = ['azul', 'azuis', 'petroleo', 'azulpetroleo', 'verde'];
+const PAL_BEGE = ['bege', 'beges', 'creme', 'areia', 'nude', 'caqui', 'cru'];
+const FILLER = new Set(['camisa', 'camisas', 'camiseta', 'camisetas', 'blusa', 'blusas', 'tamanho', 'tamanhos', 'tam', 'tm', 'cor', 'cores', 'com', 'un', 'und', 'unid', 'unidade', 'unidades',
+  'qtd', 'qtde', 'quant', 'quantidade', 'quantidades', 'baby', 'look', 'babylook', 'adulto', 'adulta', 'adultos', 'masculina', 'masculino', 'masc', 'tradicional', 'normal',
+  'pago', 'paga', 'pagou', 'ok', 'pix', 'x', 'pedido', 'pedidos', 'modelo', 'cada', 'sendo', 'pra', 'para']);
+const LIGA = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+
+function lerTexto(txt) {
+  let linhas = txt.split(/\r?\n/);
+  // mensagem completa com cabeçalho (Pix, avisos…): ler só depois de "Lista de pedidos" / "Lista de nomes"
+  const marcas = linhas.map((l, i) => /lista\s+(de\s+)?(pedidos?|nomes?|camisas?)/.test(sem(l)) || /^\W*lista\W*$/.test(sem(l)) ? i : -1).filter(i => i >= 0);
+  if (marcas.length) linhas = linhas.slice(marcas[marcas.length - 1] + 1);
+  const RE_IDX = /^\s*(\d{1,3})\s*[.)\-–ºª°]\s*/;
+  const idxs = linhas.map(l => { const m = l.replace(/[*_~`]/g, '').match(RE_IDX); return m ? +m[1] : null; }).filter(v => v !== null);
+  // lista numerada (1, 2, 3…) → o número é a posição; senão é quantidade
+  const ehLista = idxs.length >= 2 && idxs.filter((v, i) => i > 0 && v === idxs[i - 1] + 1).length >= (idxs.length - 1) * .6;
+  const ctx = { cor: null, tam: null, mod: null };
+  const out = [], ign = [];
+
+  for (const linha of linhas) {
+    const raw = linha.replace(/[*_~`]/g, '').trim();
+    if (!raw) continue;
+    const nAz = (raw.match(RE_AZUL_EMO) || []).length, nBe = (raw.match(RE_BEGE_EMO) || []).length;
+    let s = raw.replace(RE_EMO, ' ')
+      .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ')          // datas (30/12)
+      .replace(/\b\d{1,2}\s*[:h]\s*\d{2}\b/gi, ' ')               // horários
+      .replace(/\(?\d{2}\)?\s?9?\s?\d{4,5}[-\s]?\d{4}/g, ' ')      // telefones
+      .replace(/\d{4,}/g, ' ');                                  // números grandes (pix, cpf)
+    if (/\b(total|soma|valor|r\$)\b|r\$/i.test(sem(s))) { ign.push(raw); continue; }
+    let qtd = null, qtdIdx = null;
+    const mi = s.match(RE_IDX);
+    if (mi) { s = s.slice(mi[0].length); if (!ehLista) qtdIdx = +mi[1]; }
+    const baby = /baby\s*-?\s*look|babylook/i.test(s);
+    const masc = /\b(masculin[ao]|masc|adult[oa]s?|tradicional)\b/i.test(sem(s));
+
+    const toks = s.split(/[\s,;:\/|=()+\-–]+/).filter(Boolean);
+    let corW = null; const tamsAchados = []; const nums = []; const nome = []; const seq = [];
+    for (const t of toks) {
+      const limpo = t.replace(/[.:!?]+$/, '');
+      const n = sem(limpo).replace(/[^a-z0-9]/g, '');
+      if (!n) continue;
+      const up = n.toUpperCase();
+      if (TAMS.includes(up) && /^[A-Za-z0-9]+$/.test(limpo)) { tamsAchados.push(up); seq.push({ t: 'tam', v: up }); continue; }
+      const mq = n.match(/^(\d{1,3})(x|un|und|unid|unidades?|camisas?|pcs|pc)?$/) || n.match(/^x(\d{1,3})$/);
+      if (mq) { nums.push(+mq[1]); seq.push({ t: 'num', v: +mq[1] }); continue; }
+      if (PAL_AZUL.includes(n)) { corW = 'azul'; continue; }
+      if (PAL_BEGE.includes(n)) { corW = 'bege'; continue; }
+      if (FILLER.has(n)) continue;
+      if (LIGA.has(n)) { if (nome.length) nome.push(limpo); continue; }
+      if (/^[A-Za-zÀ-ÿ'’]+$/.test(limpo) && limpo.length > 1) nome.push(limpo);
+    }
+    while (nome.length && LIGA.has(sem(nome[nome.length - 1]))) nome.pop();
+    const temCor = !!(corW || nAz || nBe);
+    const corLinha = nAz && !nBe ? 'azul' : nBe && !nAz ? 'bege' : corW;
+    const nomeTxt = nome.join(' ');
+    const mod = baby ? 'Baby look' : masc ? 'Masculina' : null;
+
+    // linha de título: "Azul:", "BEGE", "Tamanho M:", "Baby look:"
+    const fimDoisPontos = /:\s*$/.test(raw);
+    if (!nomeTxt && !nums.length && qtdIdx === null && (fimDoisPontos || (temCor && !tamsAchados.length && nAz + nBe <= 1) || (!temCor && !tamsAchados.length && mod))) {
+      if (temCor) ctx.cor = corLinha;
+      if (tamsAchados.length === 1) ctx.tam = tamsAchados[0];
+      if (mod) ctx.mod = mod;
+      if (!temCor && !tamsAchados.length && !mod) ign.push(raw);
+      continue;
+    }
+
+    const cor = corLinha || ctx.cor;
+    const modF = mod || ctx.mod || 'Masculina';
+
+    // vários tamanhos na mesma linha sem nome: "Azul: P 2, M 3, G 1"
+    if (tamsAchados.length >= 2 && !nomeTxt) {
+      const pares = []; let cur = null, solto = qtdIdx;
+      for (const x of seq) {
+        if (x.t === 'tam') { if (solto != null) { pares.push({ tam: x.v, qtd: solto }); solto = null; cur = null; } else { cur = { tam: x.v, qtd: null }; pares.push(cur); } }
+        else if (cur && cur.qtd == null) { cur.qtd = x.v; cur = null; } else solto = x.v;
+      }
+      pares.forEach(p => out.push({ nome: '', cor: cor || '?', tam: p.tam, mod: modF, qtd: p.qtd || 1 }));
+      continue;
+    }
+
+    const tam = tamsAchados[0] || ctx.tam;
+    qtd = nums.length ? nums[nums.length - 1] : qtdIdx;
+    // só nome, sem tamanho nem cor: vale apenas debaixo de um título que deu o tamanho ("Azul M:")
+    if (!tamsAchados.length && !temCor && !(nomeTxt && ctx.tam)) { ign.push(raw); continue; }
+    // frase comprida sem tamanho é aviso, não pedido
+    if (!tamsAchados.length && nome.filter(w => !LIGA.has(sem(w))).length > 5) { ign.push(raw); continue; }
+
+    if (nAz + nBe >= 1 && !(nAz + nBe === 1 && qtd)) {
+      if (nAz) out.push({ nome: nomeTxt, cor: 'azul', tam: tam || '?', mod: modF, qtd: nAz });
+      if (nBe) out.push({ nome: nomeTxt, cor: 'bege', tam: tam || '?', mod: modF, qtd: nBe });
+    } else {
+      out.push({ nome: nomeTxt, cor: cor || '?', tam: tam || '?', mod: modF, qtd: qtd || 1 });
+    }
+  }
+  return { itens: out, ign };
+}
+
+/* =================== ESTADO =================== */
+let cidades = {};          // id → dados
+let aberta = null;         // id da cidade aberta
+const ui = {};             // estado de tela por cidade: aba, rascunho, edição
+const U = id => (ui[id] ||= { aba: 'colar', texto: '', prev: null, substituir: false, modGrade: 'Masculina', editP: null });
+
+function salvar(id, dados, msg) {
+  const c = { ...cidades[id], ...dados };
+  cidades[id] = c;
+  const { id: _, ...doc } = c;
+  doc.atualizado = firebase.firestore.FieldValue.serverTimestamp();
+  COL.doc(id).set(doc).then(() => msg && toast(msg)).catch(e => toast('Não salvou: ' + e.message, 4000));
+  render();
+}
+
+/* =================== TELA INICIAL =================== */
+function gradeTabela(lista) {
+  const mods = MODELOS.filter(m => m === 'Masculina' || lista.some(i => i.mod === m && i.qtd));
+  const cols = [];
+  mods.forEach(m => CORES.forEach(c => cols.push({ m, c: c.id, rot: (mods.length > 1 ? (m === 'Baby look' ? 'BL ' : 'M ') : '') + c.emo })));
+  if (lista.some(i => i.cor === '?')) cols.push({ m: null, c: '?', rot: 'sem cor' });
+  const tams = TAMS_BASE.concat(TAMS.filter(t => !TAMS_BASE.includes(t) && lista.some(i => i.tam === t)));
+  if (lista.some(i => i.tam === '?')) tams.push('?');
+  const cel = (t, col) => soma(lista, i => i.tam === t && i.cor === col.c && (col.m === null || i.mod === col.m) ? i.qtd : 0);
+  return `<div class="scroll"><table class="tabela"><thead><tr><th>Tam.</th>${cols.map(c => `<th>${c.rot}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+    ${tams.map(t => { const vs = cols.map(col => cel(t, col)); const tot = soma(lista, i => i.tam === t ? i.qtd : 0);
+      return `<tr><td><b>${t === '?' ? 'sem tam.' : t}</b></td>${vs.map(v => `<td class="${v ? '' : 'z'}">${v}</td>`).join('')}<td><b>${tot}</b></td></tr>`; }).join('')}
+    </tbody><tfoot><tr><td>Total</td>${cols.map(col => `<td>${soma(lista, i => i.cor === col.c && (col.m === null || i.mod === col.m) ? i.qtd : 0)}</td>`).join('')}<td>${soma(lista, i => i.qtd)}</td></tr></tfoot></table></div>`;
+}
+
+function renderHome() {
+  const lista = Object.values(cidades).sort((a, b) => (a.cidade || '').localeCompare(b.cidade || '', 'pt'));
+  const todos = lista.flatMap(itens);
+  const totCam = soma(todos, i => i.qtd), previsto = totCam * PRECO, recebido = soma(lista, pagoCidade);
+  const pct = Math.min(100, Math.round(totCam / META * 100));
+  const porCor = id => soma(todos, i => i.cor === id ? i.qtd : 0);
+  const baby = soma(todos, i => i.mod === 'Baby look' ? i.qtd : 0);
+  const semInfo = soma(todos, i => i.cor === '?' || i.tam === '?' ? i.qtd : 0);
+
+  $('#home').innerHTML = `
+    <section class="hero">
+      <div>
+        <p class="lbl">Camisas pedidas · meta ${META}</p>
+        <p class="big">${totCam} <small>/ ${META}</small></p>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="linha"><span>${pct}% da meta</span><span>${lista.length} cidade${lista.length === 1 ? '' : 's'}</span></div>
+      </div>
+      <div class="trio">
+        <div><span class="lbl">Previsto</span><b>${reais(previsto)}</b></div>
+        <div class="r"><span class="lbl">Recebido</span><b>${reais(recebido)}</b></div>
+        <div class="f"><span class="lbl">Falta</span><b>${reais(Math.max(0, previsto - recebido))}</b></div>
+      </div>
+    </section>
+
+    <h2>Cidades <small>toque para abrir</small></h2>
+    <div class="cidades">
+      ${lista.map(c => { const q = qtdCidade(c), pg = pagoCidade(c), dev = q * PRECO, st = status(c);
+        return `<button class="cid" data-id="${c.id}">
+          <div><b>${esc(c.cidade)}</b><span class="st st-${st}">${ROT[st]}</span><div class="sub">${reais(pg)} de ${reais(dev)}${c.contato ? ' · ' + esc(c.contato) : ''}</div></div>
+          <div class="n">${q}<small>CAMISAS</small></div>
+          <div class="mbar"><i style="width:${dev ? Math.min(100, pg / dev * 100) : 0}%"></i></div></button>`; }).join('') || '<p class="vazio">Nenhuma cidade ainda. Adicione a primeira abaixo.</p>'}
+    </div>
+    <div class="nova"><input class="c" id="novaCidade" placeholder="Nome da cidade" autocomplete="off"><button class="btn pri" id="addCidade">+ Cidade</button></div>
+
+    <h2>Camisas <small>todas as cidades</small></h2>
+    <div class="cards">
+      ${CORES.map(c => `<div class="card"><p class="lbl"><span class="dot" style="background:${c.css}"></span>${c.nome}</p><p class="big">${porCor(c.id)}</p></div>`).join('')}
+      <div class="card"><p class="lbl">Baby look</p><p class="big">${baby}</p></div>
+      <div class="card"><p class="lbl">Falta cor/tam.</p><p class="big" style="color:${semInfo ? 'var(--nao)' : 'inherit'}">${semInfo}</p></div>
+    </div>
+    <h3>Por tamanho (pedido da fábrica)</h3>
+    ${gradeTabela(todos)}
+    <div class="acoes">
+      <button class="btn pri" id="cpResumo">Copiar resumo</button>
+      <button class="btn" id="cpFabrica">Copiar pedido da fábrica</button>
+      <button class="btn" id="csv">Baixar planilha</button>
+    </div>`;
+
+  $('#home').querySelectorAll('.cid').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  const add = () => {
+    const nome = $('#novaCidade').value.trim();
+    if (!nome) { $('#novaCidade').focus(); return; }
+    if (Object.values(cidades).some(c => sem(c.cidade) === sem(nome))) { toast('Essa cidade já existe.'); return; }
+    const ref = COL.doc();
+    cidades[ref.id] = { id: ref.id, cidade: nome, contato: '', obs: '', pessoas: [], avulsas: {}, pagamentos: [] };
+    salvar(ref.id, {}, 'Cidade criada.');
+    abrir(ref.id);
+  };
+  $('#addCidade').onclick = add;
+  $('#novaCidade').onkeydown = e => { if (e.key === 'Enter') add(); };
+  $('#cpResumo').onclick = () => copiar(textoResumo(lista, todos));
+  $('#cpFabrica').onclick = () => copiar(textoFabrica(todos));
+  $('#csv').onclick = () => baixarCSV(lista);
+}
+
+function linhaTams(l) {
+  return TAMS.concat(['?']).map(t => { const n = soma(l, i => i.tam === t ? i.qtd : 0); return n ? `${t === '?' ? 'sem tam.' : t}: ${n}` : ''; }).filter(Boolean).join(' · ');
+}
+function textoResumo(lista, todos) {
+  const tot = soma(todos, i => i.qtd), prev = tot * PRECO, rec = soma(lista, pagoCidade);
+  const L = ['👕 *CAMISAS CRJ 2027 · TESOURARIA*', '', `🎯 ${tot}/${META} camisas (${Math.min(100, Math.round(tot / META * 100))}%)`];
+  CORES.forEach(c => L.push(`${c.emo} ${c.nome}: ${soma(todos, i => i.cor === c.id ? i.qtd : 0)}`));
+  L.push('', '*Por cidade*');
+  lista.forEach(c => { const st = status(c); L.push(`${st === 'ok' ? '✅' : st === 'meio' ? '🟡' : '⏳'} ${c.cidade}: ${qtdCidade(c)} camisas · ${reais(pagoCidade(c))} de ${reais(qtdCidade(c) * PRECO)}`); });
+  L.push('', `💰 Recebido: ${reais(rec)} de ${reais(prev)}`, `⏳ Falta: ${reais(Math.max(0, prev - rec))}`);
+  return L.join('\n');
+}
+function textoFabrica(todos) {
+  const L = ['*PEDIDO DAS CAMISAS · CRJ 2027*', ''];
+  MODELOS.forEach(m => CORES.forEach(c => {
+    const l = todos.filter(i => i.mod === m && i.cor === c.id);
+    if (l.length) L.push(`${c.emo} *${c.nome} · ${m}* (${soma(l, i => i.qtd)})`, linhaTams(l), '');
+  }));
+  const sem = todos.filter(i => i.cor === '?');
+  if (sem.length) L.push(`⚠️ Sem cor definida (${soma(sem, i => i.qtd)}): ${linhaTams(sem)}`, '');
+  L.push(`*Total: ${soma(todos, i => i.qtd)} camisas*`);
+  return L.join('\n');
+}
+function baixarCSV(lista) {
+  const L = [['Cidade', 'Nome', 'Modelo', 'Cor', 'Tamanho', 'Quantidade']];
+  lista.forEach(c => itens(c).forEach(i => L.push([c.cidade, i.nome || '(sem nome)', i.mod, corDe(i.cor)?.nome || 'sem cor', i.tam === '?' ? 'sem tamanho' : i.tam, i.qtd])));
+  L.push([], ['Cidade', 'Camisas', 'Devido', 'Pago', 'Falta']);
+  lista.forEach(c => { const q = qtdCidade(c), p = pagoCidade(c); L.push([c.cidade, q, (q * PRECO).toFixed(2).replace('.', ','), p.toFixed(2).replace('.', ','), Math.max(0, q * PRECO - p).toFixed(2).replace('.', ',')]); });
+  const csv = '﻿' + L.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `camisas-crj-2027-${hoje()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* =================== TELA DA CIDADE =================== */
+function abrir(id) {
+  aberta = id; renderCidade();
+  $('#sheet').classList.add('open'); $('#sheet').setAttribute('aria-hidden', 'false'); $('#sheet').scrollTop = 0;
+  history.pushState({ cidade: id }, '');
+}
+function fechar() { aberta = null; $('#sheet').classList.remove('open'); $('#sheet').setAttribute('aria-hidden', 'true'); }
+addEventListener('popstate', () => { if (aberta) fechar(); });
+
+const optsTam = sel => TAMS.concat(['?']).map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${t === '?' ? '?' : t}</option>`).join('');
+const optsCor = sel => CORES.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${c.emo} ${c.id === 'azul' ? 'Azul' : 'Bege'}</option>`).join('') + `<option value="?"${sel === '?' ? ' selected' : ''}>?</option>`;
+const optsMod = sel => MODELOS.map(m => `<option${m === sel ? ' selected' : ''}>${m}</option>`).join('');
+
+function renderCidade() {
+  const c = cidades[aberta];
+  if (!c) { fechar(); return; }
+  const u = U(aberta);
+  const q = qtdCidade(c), dev = q * PRECO, pg = pagoCidade(c), st = status(c), p1 = p1Cidade(c);
+  const pessoas = c.pessoas || [];
+  const av = c.avulsas || {};
+  const tamsGrade = TAMS_BASE.concat(TAMS.filter(t => !TAMS_BASE.includes(t) && Object.keys(av).some(k => k.endsWith('|' + t) && av[k])));
+
+  $('#sheet').innerHTML = `
+    <div class="topo"><button id="voltar">← Voltar</button><h2>${esc(c.cidade)}</h2></div>
+    <div class="wrap">
+      <div class="resumo-cid">
+        <div class="card"><p class="lbl">Camisas</p><p class="big">${q}</p></div>
+        <div class="card"><p class="lbl">Devido</p><p class="big">${reais(dev)}</p></div>
+        <div class="card"><p class="lbl">Pago <span class="st st-${st}">${ROT[st]}</span></p><p class="big" style="color:var(--ok)">${reais(pg)}</p></div>
+        <div class="card"><p class="lbl">Falta</p><p class="big" style="color:${dev - pg > 0 ? 'var(--nao)' : 'var(--ok)'}">${reais(Math.max(0, dev - pg))}</p></div>
+      </div>
+      <p class="dica">1ª parcela da cidade (até ${PRAZO_P1}): <b>${reais(p1)}</b>${pg >= p1 && p1 ? ' · já atingida ✓' : p1 ? ` · faltam ${reais(Math.max(0, p1 - pg))}` : ''}</p>
+
+      <label class="l" for="contato">Responsável na cidade / telefone</label>
+      <input class="c" id="contato" value="${esc(c.contato)}" placeholder="Ex.: Ana · (84) 9 9999-9999">
+
+      <h3>Adicionar pedidos</h3>
+      <div class="abas" id="abas">
+        <button data-a="colar" aria-pressed="${u.aba === 'colar'}">Colar mensagem</button>
+        <button data-a="qtd" aria-pressed="${u.aba === 'qtd'}">Quantidades</button>
+        <button data-a="pessoa" aria-pressed="${u.aba === 'pessoa'}">Uma pessoa</button>
+      </div>
+      <div class="painel">${painel(c, u, tamsGrade)}</div>
+
+      <h3>Pessoas (${pessoas.length}) · ${soma(pessoas, p => p.qtd)} camisas</h3>
+      <div class="painel pessoas">
+        ${pessoas.map(p => u.editP === p.id ? `<div class="p" style="display:block">${formPessoa(p)}</div>` : `
+          <div class="p"><div class="nm"><b>${esc(p.nome || '(sem nome)')}</b><span>${p.tam === '?' ? '<b style="color:var(--nao)">sem tamanho</b>' : p.tam} · ${corDe(p.cor) ? corDe(p.cor).emo.repeat(Math.min(p.qtd, 6)) + ' ' + corDe(p.cor).nome : '<b style="color:var(--nao)">sem cor</b>'}${p.qtd > 1 ? ' · ' + p.qtd + ' camisas' : ''}${p.mod === 'Baby look' ? ' · Baby look' : ''}</span></div>
+          <button data-ed="${p.id}" aria-label="Editar">✎</button><button data-del="${p.id}" aria-label="Apagar">✕</button></div>`).join('') || '<p class="vazio" style="padding:10px">Ninguém com nome ainda.</p>'}
+      </div>
+
+      <h3>Grade da cidade</h3>
+      ${gradeTabela(itens(c))}
+
+      <h3>Pagamentos recebidos</h3>
+      <div class="painel pag">
+        ${(c.pagamentos || []).slice().sort((a, b) => (a.data || '').localeCompare(b.data || '')).map(p => `
+          <div class="pg"><b>${reais(p.valor)}</b><span>${dataBR(p.data)}${p.obs ? ' · ' + esc(p.obs) : ''}</span><button data-dpg="${p.id}" aria-label="Apagar pagamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nenhum pagamento lançado.</p>'}
+        <div class="form-pg" style="margin-top:10px">
+          <div><label class="l" for="pgValor">Valor (R$)</label><input class="c" id="pgValor" inputmode="decimal" placeholder="0,00"></div>
+          <div><label class="l" for="pgData">Data</label><input class="c" id="pgData" type="date" value="${hoje()}"></div>
+          <div class="full"><label class="l" for="pgObs">Observação</label><input class="c" id="pgObs" placeholder="Ex.: pix da Ana, 1ª parcela"></div>
+          <button class="btn ouro full" id="addPg">+ Lançar pagamento</button>
+        </div>
+      </div>
+
+      <label class="l" for="obs">Anotações</label>
+      <textarea class="c" id="obs" style="min-height:70px" placeholder="Combinados com a cidade, entrega etc.">${esc(c.obs)}</textarea>
+
+      <div class="acoes">
+        <button class="btn pri" id="cobrar">Copiar mensagem p/ a cidade</button>
+        <button class="btn" id="renomear">Renomear</button>
+        <button class="btn perigo" id="apagar">Excluir cidade</button>
+      </div>
+    </div>`;
+  ligarCidade(c, u);
+}
+
+function painel(c, u, tamsGrade) {
+  if (u.aba === 'colar') {
+    const pv = u.prev;
+    return `<textarea class="c" id="texto" placeholder="Cole aqui a mensagem do jeito que a cidade mandou. Exemplos:
+1. Maria M 💙
+João - G - bege
+Azul: P 2, M 3, G 1
+BEGE
+GG 2">${esc(u.texto)}</textarea>
+      <label class="check"><input type="checkbox" id="subst" ${u.substituir ? 'checked' : ''}> Lista nova e completa: apagar os pedidos que essa cidade já tinha e ficar só com estes</label>
+      <div class="acoes"><button class="btn pri" id="ler">Ler mensagem</button>${pv ? '<button class="btn" id="limparPrev">Limpar</button>' : ''}</div>
+      ${pv ? previa(pv) : '<p class="dica">A página tenta achar nome, tamanho, cor e quantidade. Você confere antes de salvar.</p>'}`;
+  }
+  if (u.aba === 'qtd') {
+    return `<p class="dica" style="margin:0 0 8px">Para cidades que mandam só quantidades, sem nomes.</p>
+      <div class="abas" id="modGrade" style="margin-bottom:8px">${MODELOS.map(m => `<button data-m="${m}" aria-pressed="${u.modGrade === m}">${m}</button>`).join('')}</div>
+      <table class="grade"><thead><tr><th></th>${CORES.map(k => `<th>${k.emo} ${k.id === 'azul' ? 'Azul' : 'Bege'}</th>`).join('')}</tr></thead><tbody>
+      ${tamsGrade.map(t => `<tr><td>${t}</td>${CORES.map(k => { const key = `${u.modGrade}|${k.id}|${t}`, v = (c.avulsas || {})[key] || 0;
+        return `<td><span class="step"><button data-k="${key}" data-d="-1" aria-label="menos">−</button><b class="${v ? '' : 'z'}">${v}</b><button data-k="${key}" data-d="1" aria-label="mais">+</button></span></td>`; }).join('')}</tr>`).join('')}
+      </tbody></table>`;
+  }
+  return formPessoa(null);
+}
+
+function formPessoa(p) {
+  const n = p || { nome: '', tam: 'M', cor: 'azul', mod: 'Masculina', qtd: 1 };
+  return `<div class="form-p" data-fp="${p ? p.id : ''}">
+    <div class="full"><label class="l">Nome</label><input class="c fp-nome" value="${esc(n.nome)}" placeholder="Nome da pessoa"></div>
+    <div><label class="l">Tamanho</label><select class="c fp-tam">${optsTam(n.tam)}</select></div>
+    <div><label class="l">Cor</label><select class="c fp-cor">${optsCor(n.cor)}</select></div>
+    <div><label class="l">Modelo</label><select class="c fp-mod">${optsMod(n.mod)}</select></div>
+    <div><label class="l">Quantidade</label><input class="c fp-qtd" type="number" min="1" max="20" value="${n.qtd}"></div>
+    <button class="btn pri full fp-ok">${p ? 'Salvar' : '+ Adicionar pessoa'}</button>
+    ${p ? '<button class="btn full fp-cancel">Cancelar</button>' : ''}
+  </div>`;
+}
+
+function previa(pv) {
+  const tot = soma(pv.itens, i => +i.qtd || 0);
+  const comNome = pv.itens.filter(i => i.nome.trim()).length;
+  return `<div class="prev">
+    <p class="dica"><b>${tot} camisas</b> encontradas · ${comNome} com nome, ${pv.itens.length - comNome} sem nome. Confira e corrija o que estiver errado:</p>
+    <div class="it cab"><span>Nome</span><span>Tam.</span><span>Cor</span><span>Qtd</span><span></span></div>
+    ${pv.itens.map((i, k) => `<div class="it${i.tam === '?' || i.cor === '?' ? ' ruim' : ''}" data-i="${k}">
+      <input data-f="nome" value="${esc(i.nome)}" placeholder="(sem nome)">
+      <select data-f="tam" class="${i.tam === '?' ? 'vazio-sel' : ''}">${optsTam(i.tam)}</select>
+      <select data-f="cor" class="${i.cor === '?' ? 'vazio-sel' : ''}">${optsCor(i.cor)}</select>
+      <input data-f="qtd" type="number" min="1" value="${i.qtd}">
+      <button class="x" data-rm="${k}" aria-label="Tirar">✕</button></div>`).join('')}
+    ${pv.itens.some(i => i.mod === 'Baby look') ? `<p class="dica">Baby look: ${soma(pv.itens.filter(i => i.mod === 'Baby look'), i => i.qtd)} camisa(s).</p>` : ''}
+    ${pv.ign.length ? `<div class="ign"><b>Linhas que não entendi (não entram):</b><ul>${pv.ign.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
+    <div class="acoes"><button class="btn ouro" id="confirmar" ${pv.itens.length ? '' : 'disabled'}>Adicionar ${tot} camisas a ${esc(cidades[aberta].cidade)}</button></div>
+  </div>`;
+}
+
+function ligarCidade(c, u) {
+  const S = $('#sheet');
+  $('#voltar').onclick = () => history.back();
+  $('#contato').onchange = e => salvar(aberta, { contato: e.target.value.trim() });
+  $('#obs').onchange = e => salvar(aberta, { obs: e.target.value });
+  S.querySelectorAll('#abas button').forEach(b => b.onclick = () => { u.aba = b.dataset.a; renderCidade(); });
+
+  // colar mensagem
+  if (u.aba === 'colar') {
+    $('#texto').oninput = e => { u.texto = e.target.value; };
+    $('#subst').onchange = e => { u.substituir = e.target.checked; };
+    $('#ler').onclick = () => {
+      if (!u.texto.trim()) { toast('Cole a mensagem primeiro.'); return; }
+      u.prev = lerTexto(u.texto); renderCidade();
+      if (!u.prev.itens.length) toast('Não achei pedidos. Veja as linhas que não entendi.', 3000);
+    };
+    if ($('#limparPrev')) $('#limparPrev').onclick = () => { u.prev = null; u.texto = ''; renderCidade(); };
+    S.querySelectorAll('.prev .it[data-i]').forEach(row => {
+      const it = u.prev.itens[+row.dataset.i];
+      row.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => {
+        const f = inp.dataset.f; it[f] = f === 'qtd' ? Math.max(1, parseInt(inp.value) || 1) : inp.value;
+        renderCidade();
+      });
+    });
+    S.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { u.prev.itens.splice(+b.dataset.rm, 1); renderCidade(); });
+    if ($('#confirmar')) $('#confirmar').onclick = () => {
+      const novos = u.prev.itens.filter(i => (+i.qtd || 0) > 0);
+      const pessoas = u.substituir ? [] : [...(c.pessoas || [])];
+      const avulsas = u.substituir ? {} : { ...(c.avulsas || {}) };
+      novos.forEach(i => {
+        if (i.nome.trim()) pessoas.push({ id: uid(), nome: i.nome.trim(), tam: i.tam, cor: i.cor, mod: i.mod || 'Masculina', qtd: +i.qtd });
+        else { const k = `${i.mod || 'Masculina'}|${i.cor}|${i.tam}`; avulsas[k] = (avulsas[k] || 0) + +i.qtd; }
+      });
+      const tot = soma(novos, i => +i.qtd);
+      u.prev = null; u.texto = ''; u.substituir = false;
+      salvar(aberta, { pessoas, avulsas }, `${tot} camisas adicionadas.`);
+    };
+  }
+
+  // quantidades
+  S.querySelectorAll('#modGrade button').forEach(b => b.onclick = () => { u.modGrade = b.dataset.m; renderCidade(); });
+  S.querySelectorAll('.step button').forEach(b => b.onclick = () => {
+    const av = { ...(c.avulsas || {}) }, k = b.dataset.k;
+    av[k] = Math.max(0, (av[k] || 0) + +b.dataset.d);
+    if (!av[k]) delete av[k];
+    salvar(aberta, { avulsas: av });
+  });
+
+  // pessoas
+  S.querySelectorAll('.form-p').forEach(f => {
+    const pid = f.dataset.fp;
+    f.querySelector('.fp-ok').onclick = () => {
+      const dados = { nome: f.querySelector('.fp-nome').value.trim(), tam: f.querySelector('.fp-tam').value, cor: f.querySelector('.fp-cor').value,
+        mod: f.querySelector('.fp-mod').value, qtd: Math.max(1, parseInt(f.querySelector('.fp-qtd').value) || 1) };
+      if (!dados.nome) { f.querySelector('.fp-nome').focus(); toast('Coloque o nome.'); return; }
+      const pessoas = [...(c.pessoas || [])];
+      if (pid) { const i = pessoas.findIndex(p => p.id === pid); pessoas[i] = { ...pessoas[i], ...dados }; u.editP = null; }
+      else pessoas.push({ id: uid(), ...dados });
+      salvar(aberta, { pessoas }, pid ? 'Salvo.' : `${dados.nome} adicionado(a).`);
+    };
+    const cancel = f.querySelector('.fp-cancel');
+    if (cancel) cancel.onclick = () => { u.editP = null; renderCidade(); };
+  });
+  S.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { u.editP = b.dataset.ed; renderCidade(); });
+  S.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const p = (c.pessoas || []).find(x => x.id === b.dataset.del);
+    if (!confirm(`Apagar o pedido de ${p.nome}?`)) return;
+    salvar(aberta, { pessoas: c.pessoas.filter(x => x.id !== p.id) }, 'Apagado.');
+  });
+
+  // pagamentos
+  $('#addPg').onclick = () => {
+    const valor = parseFloat($('#pgValor').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    if (!(valor > 0)) { $('#pgValor').focus(); toast('Digite o valor.'); return; }
+    const pagamentos = [...(c.pagamentos || []), { id: uid(), valor: Math.round(valor * 100) / 100, data: $('#pgData').value || hoje(), obs: $('#pgObs').value.trim() }];
+    salvar(aberta, { pagamentos }, `${reais(valor)} lançado.`);
+  };
+  S.querySelectorAll('[data-dpg]').forEach(b => b.onclick = () => {
+    const p = c.pagamentos.find(x => x.id === b.dataset.dpg);
+    if (!confirm(`Apagar o pagamento de ${reais(p.valor)} (${dataBR(p.data)})?`)) return;
+    salvar(aberta, { pagamentos: c.pagamentos.filter(x => x.id !== p.id) }, 'Pagamento apagado.');
+  });
+
+  $('#cobrar').onclick = () => copiar(textoCidade(c));
+  $('#renomear').onclick = () => {
+    const n = prompt('Novo nome da cidade:', c.cidade);
+    if (n && n.trim()) salvar(aberta, { cidade: n.trim() }, 'Renomeada.');
+  };
+  $('#apagar').onclick = () => {
+    if (!confirm(`Excluir ${c.cidade} com ${qtdCidade(c)} camisas e ${reais(pagoCidade(c))} em pagamentos? Não dá para desfazer.`)) return;
+    const id = aberta; history.back();
+    COL.doc(id).delete().then(() => toast('Cidade excluída.')).catch(e => toast('Erro: ' + e.message, 4000));
+    delete cidades[id]; render();
+  };
+}
+
+function textoCidade(c) {
+  const l = itens(c), q = qtdCidade(c), dev = q * PRECO, pg = pagoCidade(c), p1 = p1Cidade(c);
+  const L = [`👕 *Camisas CRJ 2027 · ${c.cidade}*`, '', `Total: *${q} camisas*`];
+  CORES.forEach(k => { const x = l.filter(i => i.cor === k.id); if (x.length) L.push(`${k.emo} ${k.nome}: ${soma(x, i => i.qtd)} (${linhaTams(x)})`); });
+  const bl = soma(l, i => i.mod === 'Baby look' ? i.qtd : 0); if (bl) L.push(`Baby look: ${bl}`);
+  const semInfo = l.filter(i => i.cor === '?' || i.tam === '?'); if (semInfo.length) L.push(`⚠️ Falta definir cor/tamanho de ${soma(semInfo, i => i.qtd)} camisa(s)`);
+  L.push('', `💰 Valor: ${reais(dev)}`, `✅ Recebido: ${reais(pg)}`);
+  if (dev - pg > 0) {
+    L.push(`⏳ Falta: ${reais(dev - pg)}`);
+    if (pg < p1) L.push(`📌 1ª parcela até ${PRAZO_P1}: ${reais(p1)} (falta ${reais(p1 - pg)})`);
+  } else L.push('🙌 Tudo quitado. Obrigado!');
+  const ps = (c.pessoas || []);
+  if (ps.length) L.push('', '*Lista*', ...ps.map((p, i) => `${i + 1}. ${p.nome} ${p.tam} ${(corDe(p.cor)?.emo || '?').repeat(p.qtd)}${p.mod === 'Baby look' ? ' baby look' : ''}`));
+  return L.join('\n');
+}
+
+/* =================== SINCRONIZAÇÃO =================== */
+function render() {
+  renderHome();
+  if (!aberta) return;
+  // não redesenhar a tela da cidade enquanto alguém digita nela
+  const a = document.activeElement;
+  if (a && $('#sheet').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  renderCidade();
+}
+const sync = (cls, txt) => { $('#sync').className = 'sync ' + cls; $('#sync span').textContent = txt; };
+COL.onSnapshot(snap => {
+  const novo = {};
+  snap.forEach(d => { novo[d.id] = { id: d.id, pessoas: [], avulsas: {}, pagamentos: [], ...d.data() }; });
+  cidades = novo;
+  sync(snap.metadata.fromCache ? '' : 'on', snap.metadata.hasPendingWrites ? 'salvando' : snap.metadata.fromCache ? 'offline' : 'salvo');
+  render();
+}, e => { sync('off', 'sem acesso'); $('#home').innerHTML = `<p class="vazio">Não consegui abrir os dados (${esc(e.message)}).<br>As regras do Firestore precisam liberar a coleção crj-tesouraria.</p>`; });
+</script>
+</body>
+</html>
