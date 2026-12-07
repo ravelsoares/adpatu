@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camisas CRJ 2027</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050505; --card:#111; --card2:#181818; --line:#262626;
+    --or:#FF6600; --or2:#ff8a3d; --txt:#f3efe9; --mut:#9a948c;
+    --ok:#3ecf7a; --meio:#ffb020; --nao:#ff4d4d;
+    --azul:#1f6f82; --bege:#d8c3a5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100vh;
+    background-image:radial-gradient(ellipse at top,rgba(255,102,0,.13),transparent 60%);background-attachment:fixed}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px 100px}
+
+  header{padding:28px 0 18px;display:flex;gap:16px;align-items:center}
+  header img{width:58px;height:58px;object-fit:contain}
+  h1{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;line-height:1}
+  h1 span{color:var(--or)}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+  h2{font-family:Anton;font-weight:400;font-size:22px;letter-spacing:.3px;border-bottom:2px solid var(--or);
+    padding-bottom:6px;margin:26px 0 12px;display:flex;align-items:baseline;gap:10px}
+  h2 small{font-family:Inter;font-size:13px;color:var(--mut);margin-left:auto}
+
+  .colar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .colar textarea{width:100%;min-height:120px;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;resize:vertical;font-size:13px;line-height:1.45}
+  .colar .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .colar .acoes span{color:var(--mut);font-size:12px;margin-right:auto}
+  .btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+  .btn:hover{border-color:#555}
+  .btn.pri{background:var(--or);border-color:var(--or);color:#111}
+  .btn.pri:hover{background:var(--or2)}
+
+  .hero{display:grid;grid-template-columns:1fr auto;gap:16px;background:linear-gradient(135deg,#1a0d04,#0d0d0d);
+    border:1px solid #3a1d08;border-radius:18px;padding:18px 20px;margin-top:16px}
+  .big{font-family:'Space Grotesk';font-weight:700;font-size:34px;line-height:1}
+  .big small{font-size:18px;color:var(--mut)}
+  .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .bar{height:10px;border-radius:9px;background:#222;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--or2));transition:width .5s}
+  .hero .dir{text-align:right}
+  .hero .dir .big{color:var(--or)}
+
+  .modo{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .modo button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:600}
+  .modo button[aria-pressed="true"]{background:var(--or);border-color:var(--or);color:#111}
+
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card .big{font-size:28px;margin-top:6px}
+  .card small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .money .big{font-size:24px}
+  .c-ok .big{color:var(--ok)} .c-meio .big{color:var(--meio)} .c-nao .big{color:var(--nao)}
+
+  .tabela{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tabela th,.tabela td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center;font-size:14px}
+  .tabela th{background:var(--card2);font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .tabela td:first-child,.tabela th:first-child{text-align:left}
+  .tabela tr:last-child td{border-bottom:0}
+  .tabela tfoot td{font-weight:700;color:var(--or);background:var(--card2)}
+  .tabela .zero{color:#444}
+  .scroll{overflow-x:auto;border-radius:14px}
+
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .filtros button{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .filtros button[aria-pressed="true"]{border-color:var(--or);color:var(--or)}
+  .st{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
+  .st-ok{background:rgba(62,207,122,.15);color:var(--ok)}
+  .st-meio{background:rgba(255,176,32,.15);color:var(--meio)}
+  .st-nao{background:rgba(255,77,77,.13);color:var(--nao)}
+  .pedidos td{text-align:left}
+  .pedidos td.num{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+  .cor{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:2px;vertical-align:-2px;border:1px solid rgba(255,255,255,.15)}
+
+  .avisos{background:#1a1204;border:1px solid #5a3a08;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:14px}
+  .avisos b{color:var(--meio)}
+  .avisos li{margin:4px 0 0 18px}
+  .vazio{color:var(--mut);text-align:center;padding:40px 10px}
+
+  @media (max-width:720px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .hero{grid-template-columns:1fr}
+    .hero .dir{text-align:left}
+    .pedidos .col-mod{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/images/logo.png" alt="">
+    <div>
+      <h1>Camisas <span>CRJ 2027</span></h1>
+      <p class="sub">Cole a mensagem completa dos pedidos e veja o resumo.</p>
+    </div>
+  </header>
+
+  <section class="colar">
+    <textarea id="msg" placeholder="Cole aqui a mensagem inteira do WhatsApp (👕 PEDIDOS DE CAMISAS DO CRJ 2027 … Lista de pedidos …)"></textarea>
+    <div class="acoes">
+      <span id="salvo">A mensagem fica salva neste aparelho.</span>
+      <button class="btn" id="btn-limpar" type="button">Limpar</button>
+      <button class="btn pri" id="btn-gerar" type="button">Gerar resumo</button>
+    </div>
+  </section>
+
+  <div id="resumo"></div>
+</div>
+
+<script>
+(function () {
+  // ===== Regras do pedido =====
+  var META = 150;
+  var PRECO = 45;          // cada camisa
+  var PARCELA1_UMA = 25;   // 1ª parcela de quem pede 1 camisa (2ª = 20)
+  var CORES = [
+    { id: 'azul', nome: 'Azul petróleo', emoji: '💙', css: 'var(--azul)' },
+    { id: 'bege', nome: 'Bege', emoji: '🤎', css: 'var(--bege)' }
+  ];
+  var MODELOS = ['Tradicional', 'Baby look'];
+  var ORDEM_TAM = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EG', 'EGG', 'G1', 'G2', 'G3'];
+  var CHAVE = 'crj27-camisas-msg';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var modo = 'todos';   // todos | confirmados
+  var filtro = 'todos'; // todos | nao | meio | ok
+  var dados = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function reais(v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function contar(texto, emoji) { return texto.split(emoji).length - 1; }
+
+  // 1ª parcela: 1 camisa = R$ 25; 2 camisas = R$ 45 (metade do total)
+  function parcela1(qtd) { return qtd === 1 ? PARCELA1_UMA : qtd * PRECO / 2; }
+
+  // ===== Leitura da mensagem =====
+  function ler(msg) {
+    var linhas = msg.split(/\r?\n/);
+    var inicio = linhas.findIndex(function (l) { return /lista de pedidos/i.test(l); });
+    var pedidos = [], avisos = [];
+    linhas.slice(inicio + 1).forEach(function (linha) {
+      var m = linha.match(/^\s*(\d+)\s*[.)\-–]\s*(.+)$/);
+      if (!m) return;
+      var num = Number(m[1]), resto = m[2];
+      var qtdCor = {};
+      CORES.forEach(function (c) { qtdCor[c.id] = contar(resto, c.emoji); });
+      var pagos = contar(resto, '✅') + contar(resto, '✔️');
+      // texto sem emojis
+      var texto = resto.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ' ').replace(/\s+/g, ' ').trim();
+      var babyLook = /baby\s*-?\s*look/i.test(texto);
+      var semModelo = texto.replace(/baby\s*-?\s*look/ig, ' ').replace(/\badulto\b/ig, ' ').replace(/\s+/g, ' ').trim();
+      var palavras = semModelo.split(' ');
+      var iTam = -1;
+      for (var k = palavras.length - 1; k >= 0; k--) {
+        if (ORDEM_TAM.indexOf(palavras[k].toUpperCase().replace(/[^A-Z0-9]/g, '')) >= 0 && palavras[k].replace(/[^A-Za-z0-9]/g, '').length === palavras[k].length) { iTam = k; break; }
+      }
+      var tam = iTam >= 0 ? palavras[iTam].toUpperCase() : '?';
+      var nome = (iTam >= 0 ? palavras.slice(0, iTam).concat(palavras.slice(iTam + 1)) : palavras).join(' ').trim() || '(sem nome)';
+      var qtd = CORES.reduce(function (s, c) { return s + qtdCor[c.id]; }, 0);
+      if (!qtd) { avisos.push(num + '. ' + nome + ': sem cor (💙 ou 🤎). Contei como 1 camisa sem cor.'); qtd = 1; qtdCor.sem = 1; }
+      if (tam === '?') avisos.push(num + '. ' + nome + ': não achei o tamanho.');
+      if (pagos > 2) avisos.push(num + '. ' + nome + ': tem ' + pagos + ' ✅. Considerei pago totalmente.');
+      var total = qtd * PRECO;
+      var pago = pagos >= 2 ? total : pagos === 1 ? parcela1(qtd) : 0;
+      pedidos.push({
+        num: num, nome: nome, tam: tam, modelo: babyLook ? 'Baby look' : 'Tradicional',
+        cores: qtdCor, qtd: qtd, pagos: Math.min(pagos, 2), total: total, pago: pago,
+        status: pagos >= 2 ? 'ok' : pagos === 1 ? 'meio' : 'nao'
+      });
+    });
+    if (inicio < 0 && pedidos.length) avisos.unshift('Não achei a linha "Lista de pedidos"; li todas as linhas numeradas da mensagem.');
+    return { pedidos: pedidos, avisos: avisos };
+  }
+
+  // ===== Resumo =====
+  function render() {
+    var el = $('resumo');
+    if (!dados || !dados.pedidos.length) {
+      el.innerHTML = '<p class="vazio">' + (dados ? 'Não encontrei pedidos numerados na mensagem (ex.: "1. Nome M 💙").' : 'Cole a mensagem acima e clique em Gerar resumo.') + '</p>';
+      return;
+    }
+    var todos = dados.pedidos;
+    var base = modo === 'confirmados' ? todos.filter(function (p) { return p.pagos > 0; }) : todos;
+    var soma = function (l, f) { return l.reduce(function (s, p) { return s + f(p); }, 0); };
+
+    var totalCam = soma(todos, function (p) { return p.qtd; });
+    var confirmCam = soma(todos, function (p) { return p.pagos > 0 ? p.qtd : 0; });
+    var baseCam = soma(base, function (p) { return p.qtd; });
+    var porCor = {}; CORES.concat([{ id: 'sem' }]).forEach(function (c) { porCor[c.id] = soma(base, function (p) { return p.cores[c.id] || 0; }); });
+    var porMod = {}; MODELOS.forEach(function (m) { porMod[m] = soma(base, function (p) { return p.modelo === m ? p.qtd : 0; }); });
+
+    var previsto = soma(todos, function (p) { return p.total; });
+    var recebido = soma(todos, function (p) { return p.pago; });
+    var st = { nao: [], meio: [], ok: [] };
+    todos.forEach(function (p) { st[p.status].push(p); });
+    var camSt = function (s) { return soma(st[s], function (p) { return p.qtd; }); };
+    var pct = Math.min(100, Math.round(totalCam / META * 100));
+
+    // Tabela tamanho × modelo × cor
+    var tams = ORDEM_TAM.filter(function (t) { return base.some(function (p) { return p.tam === t; }); });
+    if (base.some(function (p) { return p.tam === '?'; })) tams.push('?');
+    var colunas = [];
+    MODELOS.forEach(function (m) { CORES.forEach(function (c) { colunas.push({ m: m, c: c }); }); });
+    var celula = function (t, col) {
+      return soma(base, function (p) { return p.tam === t && p.modelo === col.m ? (p.cores[col.c.id] || 0) : 0; });
+    };
+    var linhasTab = tams.map(function (t) {
+      var cels = colunas.map(function (col) { return celula(t, col); });
+      var tot = soma(base, function (p) { return p.tam === t ? p.qtd : 0; });
+      return '<tr><td><b>' + esc(t === '?' ? 'Sem tamanho' : t) + '</b></td>'
+        + cels.map(function (v) { return '<td class="' + (v ? '' : 'zero') + '">' + v + '</td>'; }).join('')
+        + '<td><b>' + tot + '</b></td></tr>';
+    }).join('');
+    var rodape = '<tr><td>Total</td>' + colunas.map(function (col) {
+      return '<td>' + soma(base, function (p) { return p.modelo === col.m ? (p.cores[col.c.id] || 0) : 0; }) + '</td>';
+    }).join('') + '<td>' + baseCam + '</td></tr>';
+
+    var lista = filtro === 'todos' ? todos : st[filtro];
+    var rotSt = { nao: 'Sem pagamento', meio: '1ª parcela paga', ok: 'Quitado' };
+
+    el.innerHTML =
+      '<section class="hero"><div>'
+        + '<p class="lbl">Meta: ' + META + ' camisas</p>'
+        + '<p class="big">' + totalCam + ' <small>/ ' + META + '</small></p>'
+        + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+        + '<p class="sub">' + pct + '% da meta · faltam ' + Math.max(0, META - totalCam) + ' camisas · ' + todos.length + ' pedidos</p>'
+      + '</div><div class="dir">'
+        + '<p class="lbl">Confirmadas</p><p class="big">' + confirmCam + '</p>'
+        + '<p class="sub">com a 1ª parcela paga</p>'
+      + '</div></section>'
+
+      + '<h2>Financeiro</h2>'
+      + '<div class="cards money">'
+        + '<div class="card"><p class="lbl">Previsto</p><p class="big">' + reais(previsto) + '</p><small>' + totalCam + ' × ' + reais(PRECO) + '</small></div>'
+        + '<div class="card c-ok"><p class="lbl">Recebido</p><p class="big">' + reais(recebido) + '</p><small>' + Math.round(previsto ? recebido / previsto * 100 : 0) + '% do previsto</small></div>'
+        + '<div class="card c-meio"><p class="lbl">A receber</p><p class="big">' + reais(previsto - recebido) + '</p><small>2ª parcela + quem não pagou</small></div>'
+        + '<div class="card c-nao"><p class="lbl">1ª parcela pendente</p><p class="big">' + reais(soma(st.nao, function (p) { return parcela1(p.qtd); })) + '</p><small>' + st.nao.length + ' pedidos · prazo 30/12</small></div>'
+      + '</div>'
+      + '<div class="cards">'
+        + '<div class="card c-nao"><p class="lbl">Sem pagamento</p><p class="big">' + st.nao.length + '</p><small>' + camSt('nao') + ' camisas · não confirmadas</small></div>'
+        + '<div class="card c-meio"><p class="lbl">1ª parcela paga</p><p class="big">' + st.meio.length + '</p><small>' + camSt('meio') + ' camisas · ✅</small></div>'
+        + '<div class="card c-ok"><p class="lbl">Quitados</p><p class="big">' + st.ok.length + '</p><small>' + camSt('ok') + ' camisas · ✅✅</small></div>'
+        + '<div class="card"><p class="lbl">Ticket</p><p class="big">' + (todos.length ? (totalCam / todos.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : 0) + '</p><small>camisas por pedido</small></div>'
+      + '</div>'
+
+      + '<h2>Camisas <small>contando</small></h2>'
+      + '<div class="modo" id="modo">'
+        + '<button type="button" data-modo="todos" aria-pressed="' + (modo === 'todos') + '">Todos os pedidos (' + totalCam + ')</button>'
+        + '<button type="button" data-modo="confirmados" aria-pressed="' + (modo === 'confirmados') + '">Só confirmadas (' + confirmCam + ')</button>'
+      + '</div>'
+      + '<div class="cards">'
+        + CORES.map(function (c) {
+            return '<div class="card"><p class="lbl"><span class="dot" style="background:' + c.css + '"></span>' + c.nome + '</p><p class="big">' + porCor[c.id] + '</p><small>' + (baseCam ? Math.round(porCor[c.id] / baseCam * 100) : 0) + '% das camisas</small></div>';
+          }).join('')
+        + MODELOS.map(function (m) {
+            return '<div class="card"><p class="lbl">' + m + '</p><p class="big">' + porMod[m] + '</p><small>' + (baseCam ? Math.round(porMod[m] / baseCam * 100) : 0) + '% das camisas</small></div>';
+          }).join('')
+      + '</div>'
+      + (porCor.sem ? '<p class="sub" style="margin-top:8px">+ ' + porCor.sem + ' camisa(s) sem cor informada.</p>' : '')
+
+      + '<h2>Por tamanho <small>tamanho × modelo × cor</small></h2>'
+      + '<div class="scroll"><table class="tabela"><thead><tr><th>Tamanho</th>'
+        + colunas.map(function (col) { return '<th>' + col.m + ' ' + col.c.emoji + '</th>'; }).join('')
+        + '<th>Total</th></tr></thead><tbody>' + linhasTab + '</tbody><tfoot>' + rodape + '</tfoot></table></div>'
+
+      + (dados.avisos.length ? '<div class="avisos"><b>Confira na mensagem:</b><ul>' + dados.avisos.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>' : '')
+
+      + '<h2>Pedidos <small>' + lista.length + ' de ' + todos.length + '</small></h2>'
+      + '<div class="filtros" id="filtros">'
+        + [['todos', 'Todos'], ['nao', 'Sem pagamento'], ['meio', '1ª parcela paga'], ['ok', 'Quitados']].map(function (f) {
+            return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filtro === f[0]) + '">' + f[1] + ' (' + (f[0] === 'todos' ? todos.length : st[f[0]].length) + ')</button>';
+          }).join('')
+      + '</div>'
+      + '<div class="scroll"><table class="tabela pedidos"><thead><tr><th>Nº</th><th>Nome</th><th>Tam.</th><th class="col-mod">Modelo</th><th>Cores</th><th>Situação</th><th>Pago</th></tr></thead><tbody>'
+        + lista.map(function (p) {
+            var cores = CORES.map(function (c) { return new Array((p.cores[c.id] || 0) + 1).join('<span class="cor" style="background:' + c.css + '" title="' + c.nome + '"></span>'); }).join('');
+            return '<tr><td class="num">' + p.num + '</td><td>' + esc(p.nome) + '</td><td><b>' + esc(p.tam) + '</b></td><td class="col-mod">' + p.modelo + '</td>'
+              + '<td>' + (cores || '—') + '</td><td><span class="st st-' + p.status + '">' + rotSt[p.status] + '</span></td>'
+              + '<td class="num">' + reais(p.pago) + ' / ' + reais(p.total) + '</td></tr>';
+          }).join('') || '<tr><td colspan="7" class="vazio">Nenhum pedido aqui.</td></tr>'
+      + '</tbody></table></div>'
+
+      + '<p style="margin-top:18px;text-align:right"><button class="btn pri" id="btn-copiar" type="button">Copiar resumo para o WhatsApp</button></p>';
+
+    el.querySelectorAll('#modo button').forEach(function (b) { b.onclick = function () { modo = b.dataset.modo; render(); }; });
+    el.querySelectorAll('#filtros button').forEach(function (b) { b.onclick = function () { filtro = b.dataset.f; render(); }; });
+    $('btn-copiar').onclick = function () { copiar(textoWhats(todos, st, totalCam, confirmCam, previsto, recebido)); };
+  }
+
+  function textoWhats(todos, st, totalCam, confirmCam, previsto, recebido) {
+    var soma = function (l, f) { return l.reduce(function (s, p) { return s + f(p); }, 0); };
+    var conf = todos.filter(function (p) { return p.pagos > 0; });
+    var linhas = ['👕 *RESUMO DAS CAMISAS · CRJ 2027*', '',
+      '🎯 Meta: ' + totalCam + '/' + META + ' camisas (' + Math.min(100, Math.round(totalCam / META * 100)) + '%)',
+      '📋 ' + todos.length + ' pedidos · ' + confirmCam + ' camisas confirmadas', ''];
+    CORES.forEach(function (c) { linhas.push(c.emoji + ' ' + c.nome + ': ' + soma(todos, function (p) { return p.cores[c.id] || 0; })); });
+    linhas.push('');
+    MODELOS.forEach(function (m) {
+      var l = todos.filter(function (p) { return p.modelo === m; });
+      if (!l.length) return;
+      var partes = ORDEM_TAM.concat(['?']).map(function (t) {
+        var n = soma(l, function (p) { return p.tam === t ? p.qtd : 0; });
+        return n ? t + ': ' + n : '';
+      }).filter(Boolean);
+      linhas.push('*' + m + '* · ' + partes.join(' · '));
+    });
+    linhas.push('', '💰 Recebido: ' + reais(recebido) + ' de ' + reais(previsto),
+      '✅✅ Quitados: ' + st.ok.length + ' · ✅ 1ª parcela: ' + st.meio.length + ' · ⏳ Sem pagamento: ' + st.nao.length);
+    if (st.nao.length) linhas.push('', '⏳ *Falta pagar a 1ª parcela (até 30/12):*', st.nao.map(function (p) { return '• ' + p.nome; }).join('\n'));
+    return linhas.join('\n');
+  }
+
+  function copiar(texto) {
+    var feito = function () { var b = $('btn-copiar'); b.textContent = 'Copiado ✓'; setTimeout(function () { b.textContent = 'Copiar resumo para o WhatsApp'; }, 1800); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(feito, function () { reserva(texto); feito(); });
+    else { reserva(texto); feito(); }
+  }
+  function reserva(texto) {
+    var t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) { } t.remove();
+  }
+
+  function gerar() {
+    var msg = $('msg').value;
+    try { localStorage.setItem(CHAVE, msg); } catch (e) { }
+    dados = msg.trim() ? ler(msg) : null;
+    filtro = 'todos';
+    render();
+  }
+
+  $('btn-gerar').onclick = gerar;
+  $('btn-limpar').onclick = function () { $('msg').value = ''; gerar(); $('msg').focus(); };
+  $('msg').addEventListener('paste', function () { setTimeout(gerar, 0); });
+
+  try { $('msg').value = localStorage.getItem(CHAVE) || ''; } catch (e) { }
+  gerar();
+})();
+</script>
+</body>
+</html>
