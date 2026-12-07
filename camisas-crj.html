@@ -128,7 +128,7 @@
     { id: 'azul', nome: 'Azul petróleo', emoji: '💙', css: 'var(--azul)' },
     { id: 'bege', nome: 'Bege', emoji: '🤎', css: 'var(--bege)' }
   ];
-  var MODELOS = ['Tradicional', 'Baby look'];
+  var MODELOS = ['Masculina', 'Baby look'];
   var ORDEM_TAM = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EG', 'EGG', 'G1', 'G2', 'G3'];
   var CHAVE = 'crj27-camisas-msg';
 
@@ -178,7 +178,7 @@
       var total = qtd * PRECO;
       var pago = pagos >= 2 ? total : pagos === 1 ? parcela1(qtd) : 0;
       pedidos.push({
-        num: num, nome: nome, tam: tam, modelo: babyLook ? 'Baby look' : 'Tradicional',
+        num: num, nome: nome, tam: tam, modelo: babyLook ? 'Baby look' : 'Masculina',
         cores: qtdCor, qtd: qtd, pagos: Math.min(pagos, 2), total: total, pago: pago,
         status: pagos >= 2 ? 'ok' : pagos === 1 ? 'meio' : 'nao'
       });
