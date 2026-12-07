@@ -49,6 +49,15 @@ h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
 .trio div{background:rgba(246,228,194,.08);border-radius:12px;padding:10px}
 .trio b{display:block;font-family:Anton;font-weight:400;font-size:21px;line-height:1.1;margin-top:3px}
 .trio .r b{color:#8fd3a8} .trio .f b{color:var(--ouro2)}
+.lucro{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lucro .ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.lucro .ln:last-child{border:0}
+.lucro .ln span small{display:block;color:var(--mut);font-size:12px}
+.lucro .ln b{font-family:Anton;font-weight:400;font-size:20px;white-space:nowrap}
+.lucro .ln.tot{background:var(--pet);color:var(--bg)}
+.lucro .ln.tot b{font-size:30px;color:var(--ouro2)}
+.lucro .ln.tot span small{color:#b9c9bf}
+.neg{color:var(--nao)!important} .pos{color:var(--ok)}
 
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -178,6 +187,9 @@ const META = 150;
 const PRECO = 45;            // cada camisa
 const P1_UMA = 25;           // 1ª parcela de quem pede 1 camisa (2ª = 20)
 const PRAZO_P1 = '30/12';
+// Custo da fábrica por camisa, contado POR COR (a faixa vale para a quantidade daquela cor)
+const CUSTO_FAIXAS = [{ min: 200, valor: 29 }, { min: 0, valor: 31 }];
+const custoUnit = qtd => CUSTO_FAIXAS.find(f => qtd >= f.min).valor;
 const CORES = [
   { id: 'azul', nome: 'Azul petróleo', emo: '💙', css: '#043e44' },
   { id: 'bege', nome: 'Bege', emo: '🤎', css: '#e9d3a8' }
@@ -201,7 +213,7 @@ const COL = db.collection('crj-tesouraria');
 /* =================== UTIL =================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const reais = v => 'R$ ' + (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const reais = v => ((+v || 0) < 0 ? '− ' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const uid = () => Math.random().toString(36).slice(2, 10);
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dataBR = s => s ? s.split('-').reverse().join('/') : '';
@@ -393,6 +405,8 @@ function renderHome() {
       </div>
     </section>
 
+    ${secaoLucro(todos, recebido)}
+
     <h2>Cidades <small>toque para abrir</small></h2>
     <div class="cidades">
       ${lista.map(c => { const q = qtdCidade(c), pg = pagoCidade(c), dev = q * PRECO, st = status(c);
@@ -437,6 +451,31 @@ function renderHome() {
 function linhaTams(l) {
   return TAMS.concat(['?']).map(t => { const n = soma(l, i => i.tam === t ? i.qtd : 0); return n ? `${t === '?' ? 'sem tam.' : t}: ${n}` : ''; }).filter(Boolean).join(' · ');
 }
+function contasLucro(todos, recebido) {
+  const cores = CORES.map(c => { const qtd = soma(todos, i => i.cor === c.id ? i.qtd : 0), unit = custoUnit(qtd);
+    const prox = CUSTO_FAIXAS.filter(f => f.min > qtd).pop();
+    return { ...c, qtd, unit, custo: qtd * unit, prox }; });
+  const semCor = soma(todos, i => i.cor === '?' ? i.qtd : 0);
+  const custoSemCor = semCor * CUSTO_FAIXAS[CUSTO_FAIXAS.length - 1].valor;
+  const tot = soma(todos, i => i.qtd), receita = tot * PRECO;
+  const custo = soma(cores, c => c.custo) + custoSemCor;
+  const lucro = receita - custo;
+  return { cores, semCor, custoSemCor, tot, receita, custo, lucro, porCamisa: tot ? lucro / tot : 0, caixa: recebido - custo };
+}
+function secaoLucro(todos, recebido) {
+  const k = contasLucro(todos, recebido);
+  return `<h2>Lucro <small>custo da fábrica por cor</small></h2>
+    <div class="lucro">
+      ${k.cores.map(c => `<div class="ln"><span><span class="dot" style="background:${c.css}"></span>${c.nome}: ${c.qtd} × ${reais(c.unit)}
+        <small>${c.prox ? `faltam ${c.prox.min - c.qtd} para baixar a ${reais(c.prox.valor)} cada` : 'já na faixa mais barata'}</small></span><b>${reais(c.custo)}</b></div>`).join('')}
+      ${k.semCor ? `<div class="ln"><span>Sem cor definida: ${k.semCor} × ${reais(CUSTO_FAIXAS[CUSTO_FAIXAS.length - 1].valor)}<small>defina a cor nas cidades</small></span><b>${reais(k.custoSemCor)}</b></div>` : ''}
+      <div class="ln"><span>Custo total da fábrica</span><b>${reais(k.custo)}</b></div>
+      <div class="ln"><span>Receita prevista<small>${k.tot} × ${reais(PRECO)}</small></span><b>${reais(k.receita)}</b></div>
+      <div class="ln tot"><span>Lucro previsto<small>se todos pagarem · ${reais(k.porCamisa)} por camisa</small></span><b class="${k.lucro < 0 ? 'neg' : ''}">${reais(k.lucro)}</b></div>
+      <div class="ln"><span>Caixa hoje<small>recebido (${reais(recebido)}) − custo da fábrica</small></span><b class="${k.caixa < 0 ? 'neg' : 'pos'}">${reais(k.caixa)}</b></div>
+    </div>`;
+}
+
 function textoResumo(lista, todos) {
   const tot = soma(todos, i => i.qtd), prev = tot * PRECO, rec = soma(lista, pagoCidade);
   const L = ['👕 *CAMISAS CRJ 2027 · TESOURARIA*', '', `🎯 ${tot}/${META} camisas (${Math.min(100, Math.round(tot / META * 100))}%)`];
@@ -444,6 +483,10 @@ function textoResumo(lista, todos) {
   L.push('', '*Por cidade*');
   lista.forEach(c => { const st = status(c); L.push(`${st === 'ok' ? '✅' : st === 'meio' ? '🟡' : '⏳'} ${c.cidade}: ${qtdCidade(c)} camisas · ${reais(pagoCidade(c))} de ${reais(qtdCidade(c) * PRECO)}`); });
   L.push('', `💰 Recebido: ${reais(rec)} de ${reais(prev)}`, `⏳ Falta: ${reais(Math.max(0, prev - rec))}`);
+  const k = contasLucro(todos, rec);
+  L.push('', `🏭 Custo da fábrica: ${reais(k.custo)} (${k.cores.filter(c => c.qtd).map(c => `${c.emo} ${c.qtd} × ${reais(c.unit)}`).join(' · ')})`,
+    `📈 Lucro previsto: ${reais(k.lucro)} (${reais(k.porCamisa)} por camisa)`,
+    `💵 Caixa hoje (recebido − custo): ${reais(k.caixa)}`);
   return L.join('\n');
 }
 function textoFabrica(todos) {

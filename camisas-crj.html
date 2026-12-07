@@ -92,6 +92,15 @@
   .avisos b{color:var(--or)}
   .avisos li{margin:4px 0 0 18px}
   .vazio{color:var(--mut);text-align:center;padding:40px 10px}
+  .lucro{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .lucro .ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+  .lucro .ln:last-child{border:0}
+  .lucro .ln span small{display:block;color:var(--mut);font-size:12px}
+  .lucro .ln b{font-family:'Space Grotesk';font-weight:700;font-size:19px;white-space:nowrap}
+  .lucro .ln.tot{background:var(--petroleo);color:var(--bg)}
+  .lucro .ln.tot b{font-size:26px;color:#e0a64a}
+  .lucro .ln.tot span small{color:#b9c9bf}
+  .neg{color:var(--nao)} .pos{color:var(--ok)}
 
   @media (max-width:720px){
     .cards{grid-template-columns:repeat(2,1fr)}
@@ -136,6 +145,23 @@
   var MODELOS = ['Masculina', 'Baby look'];
   var ORDEM_TAM = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EG', 'EGG', 'G1', 'G2', 'G3'];
   var CHAVE = 'crj27-camisas-msg';
+  // Custo da fábrica por camisa, contado POR COR: a partir de 200 da cor = R$ 29; abaixo = R$ 31
+  var CUSTO_FAIXAS = [{ min: 200, valor: 29 }, { min: 0, valor: 31 }];
+  function custoUnit(qtd) { return CUSTO_FAIXAS.find(function (f) { return qtd >= f.min; }).valor; }
+  function contasLucro(todos, recebido) {
+    var soma = function (l, f) { return l.reduce(function (s, p) { return s + f(p); }, 0); };
+    var cores = CORES.map(function (c) {
+      var qtd = soma(todos, function (p) { return p.cores[c.id] || 0; }), unit = custoUnit(qtd);
+      var prox = CUSTO_FAIXAS.filter(function (f) { return f.min > qtd; }).pop();
+      return { c: c, qtd: qtd, unit: unit, custo: qtd * unit, prox: prox };
+    });
+    var semCor = soma(todos, function (p) { return p.cores.sem || 0; });
+    var custoSemCor = semCor * CUSTO_FAIXAS[CUSTO_FAIXAS.length - 1].valor;
+    var tot = soma(todos, function (p) { return p.qtd; }), receita = tot * PRECO;
+    var custo = soma(cores, function (x) { return x.custo; }) + custoSemCor;
+    return { cores: cores, semCor: semCor, custoSemCor: custoSemCor, tot: tot, receita: receita, custo: custo,
+      lucro: receita - custo, porCamisa: tot ? (receita - custo) / tot : 0, caixa: recebido - custo };
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var modo = 'todos';   // todos | confirmados
@@ -146,7 +172,7 @@
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function reais(v) {
-    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (v < 0 ? '− ' : '') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function contar(texto, emoji) { return texto.split(emoji).length - 1; }
 
@@ -263,6 +289,8 @@
         + '<div class="card"><p class="lbl">Ticket</p><p class="big">' + (todos.length ? (totalCam / todos.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : 0) + '</p><small>camisas por pedido</small></div>'
       + '</div>'
 
+      + secaoLucro(contasLucro(todos, recebido), recebido)
+
       + '<h2>Camisas <small>contando</small></h2>'
       + '<div class="modo" id="modo">'
         + '<button type="button" data-modo="todos" aria-pressed="' + (modo === 'todos') + '">Todos os pedidos (' + totalCam + ')</button>'
@@ -307,6 +335,23 @@
     $('btn-copiar').onclick = function () { copiar(textoWhats(todos, st, totalCam, confirmCam, previsto, recebido)); };
   }
 
+  function secaoLucro(k, recebido) {
+    var ln = function (rot, sub, val, cls) {
+      return '<div class="ln' + (cls ? ' ' + cls : '') + '"><span>' + rot + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val + '</b></div>';
+    };
+    return '<h2>Lucro <small>custo da fábrica por cor</small></h2><div class="lucro">'
+      + k.cores.map(function (x) {
+          return ln('<span class="dot" style="background:' + x.c.css + '"></span>' + x.c.nome + ': ' + x.qtd + ' × ' + reais(x.unit),
+            x.prox ? 'faltam ' + (x.prox.min - x.qtd) + ' para baixar a ' + reais(x.prox.valor) + ' cada' : 'já na faixa mais barata', reais(x.custo));
+        }).join('')
+      + (k.semCor ? ln('Sem cor: ' + k.semCor + ' × ' + reais(CUSTO_FAIXAS[CUSTO_FAIXAS.length - 1].valor), '', reais(k.custoSemCor)) : '')
+      + ln('Custo total da fábrica', '', reais(k.custo))
+      + ln('Receita prevista', k.tot + ' × ' + reais(PRECO), reais(k.receita))
+      + ln('Lucro previsto', 'se todos pagarem · ' + reais(k.porCamisa) + ' por camisa', '<span class="' + (k.lucro < 0 ? 'neg' : '') + '">' + reais(k.lucro) + '</span>', 'tot')
+      + ln('Caixa hoje', 'recebido (' + reais(recebido) + ') − custo da fábrica', '<span class="' + (k.caixa < 0 ? 'neg' : 'pos') + '">' + reais(k.caixa) + '</span>')
+      + '</div>';
+  }
+
   function textoWhats(todos, st, totalCam, confirmCam, previsto, recebido) {
     var soma = function (l, f) { return l.reduce(function (s, p) { return s + f(p); }, 0); };
     var conf = todos.filter(function (p) { return p.pagos > 0; });
@@ -326,6 +371,10 @@
     });
     linhas.push('', '💰 Recebido: ' + reais(recebido) + ' de ' + reais(previsto),
       '✅✅ Quitados: ' + st.ok.length + ' · ✅ 1ª parcela: ' + st.meio.length + ' · ⏳ Sem pagamento: ' + st.nao.length);
+    var k = contasLucro(todos, recebido);
+    linhas.push('', '🏭 Custo da fábrica: ' + reais(k.custo) + ' (' + k.cores.filter(function (x) { return x.qtd; }).map(function (x) { return x.c.emoji + ' ' + x.qtd + ' × ' + reais(x.unit); }).join(' · ') + ')',
+      '📈 Lucro previsto: ' + reais(k.lucro) + ' (' + reais(k.porCamisa) + ' por camisa)',
+      '💵 Caixa hoje (recebido − custo): ' + reais(k.caixa));
     if (st.nao.length) linhas.push('', '⏳ *Falta pagar a 1ª parcela (até 30/12):*', st.nao.map(function (p) { return '• ' + p.nome; }).join('\n'));
     return linhas.join('\n');
   }
