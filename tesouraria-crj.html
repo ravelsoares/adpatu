@@ -160,6 +160,15 @@ label.l{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10p
 .trio-sm div{padding:10px 8px}
 .trio-sm b{font-size:17px!important;white-space:nowrap}
 .resumo-cid .st{margin-left:0;margin-top:3px}
+.pag .pg .fm{border:1px solid var(--line);background:#fffaf0;color:var(--pet);border-radius:99px;font-size:11px;font-weight:800;padding:3px 9px;white-space:nowrap}
+.pag .pg .fm.fm-x{border-color:var(--nao);color:var(--nao);background:#fbe3df}
+.pag .pg .ok{color:var(--ok);font-size:18px;font-weight:800}
+.pag .pg.est{opacity:.78}
+.pag .pg .cx-t{font:inherit;font-weight:700;color:var(--pet);min-width:0}
+.tag-est{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ouro);border:1px dashed var(--ouro);border-radius:99px;padding:0 6px}
+.cx2 .big{font-size:26px!important}
+.aviso-cx{margin-top:12px;font-size:13px;color:#f3b7ae}
+#cxTipo button{font-size:13px}
 .tag-modo{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ouro);color:#fff;border-radius:99px;padding:3px 9px}
 .prev .it.it2{grid-template-columns:1fr 96px 26px}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;max-width:520px;margin:0 auto;background:var(--pet);color:var(--bg);
@@ -392,7 +401,7 @@ function gradeTabela(lista) {
     </tbody><tfoot><tr><td>Total</td>${cols.map(col => `<td>${soma(lista, i => i.cor === col.c && (col.m === null || i.mod === col.m) ? i.qtd : 0)}</td>`).join('')}<td>${soma(lista, i => i.qtd)}</td></tr></tfoot></table></div>`;
 }
 
-function renderHome() { renderModos(); return modo === 'insc' ? renderHomeInsc() : renderHomeCamisas(); }
+function renderHome() { renderModos(); return modo === 'insc' ? renderHomeInsc() : modo === 'caixa' ? renderHomeCaixa() : renderHomeCamisas(); }
 function renderHomeCamisas() {
   const lista = Object.values(cidades).sort((a, b) => (a.cidade || '').localeCompare(b.cidade || '', 'pt'));
   const pedidos = lista.flatMap(itens), extras = itensExtras(), todos = pedidos.concat(extras);
@@ -594,11 +603,12 @@ function renderCidadeCamisas() {
       <h3>Pagamentos recebidos</h3>
       <div class="painel pag">
         ${(c.pagamentos || []).slice().sort((a, b) => (a.data || '').localeCompare(b.data || '')).map(p => `
-          <div class="pg"><b>${reais(p.valor)}</b><span>${dataBR(p.data)}${p.obs ? ' · ' + esc(p.obs) : ''}</span><button data-dpg="${p.id}" aria-label="Apagar pagamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nenhum pagamento lançado.</p>'}
+          <div class="pg"><b>${reais(p.valor)}</b><span>${dataBR(p.data)}${p.obs ? ' · ' + esc(p.obs) : ''}</span>${btnForma(p.forma, 'data-fmpg', p.id)}<button data-dpg="${p.id}" aria-label="Apagar pagamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nenhum pagamento lançado.</p>'}
         <div class="form-pg" style="margin-top:10px">
           <div><label class="l" for="pgValor">Valor (R$)</label><input class="c" id="pgValor" inputmode="decimal" placeholder="0,00"></div>
+          <div>${selForma('pgForma')}</div>
           <div><label class="l" for="pgData">Data</label><input class="c" id="pgData" type="date" value="${hoje()}"></div>
-          <div class="full"><label class="l" for="pgObs">Observação</label><input class="c" id="pgObs" placeholder="Ex.: pix da Ana, 1ª parcela"></div>
+          <div><label class="l" for="pgObs">Observação</label><input class="c" id="pgObs" placeholder="Ex.: pix da Ana, 1ª parcela"></div>
           <button class="btn ouro full" id="addPg">+ Lançar pagamento</button>
         </div>
       </div>
@@ -744,9 +754,10 @@ function ligarCidade(c, u) {
   $('#addPg').onclick = () => {
     const valor = parseFloat($('#pgValor').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
     if (!(valor > 0)) { $('#pgValor').focus(); toast('Digite o valor.'); return; }
-    const pagamentos = [...(c.pagamentos || []), { id: uid(), valor: Math.round(valor * 100) / 100, data: $('#pgData').value || hoje(), obs: $('#pgObs').value.trim() }];
+    const pagamentos = [...(c.pagamentos || []), { id: uid(), valor: Math.round(valor * 100) / 100, forma: $('#pgForma').value, data: $('#pgData').value || hoje(), obs: $('#pgObs').value.trim() }];
     salvar(aberta, { pagamentos }, `${reais(valor)} lançado.`);
   };
+  S.querySelectorAll('[data-fmpg]').forEach(b => b.onclick = () => salvar(aberta, { pagamentos: c.pagamentos.map(x => x.id === b.dataset.fmpg ? { ...x, forma: outraForma(x.forma) } : x) }));
   S.querySelectorAll('[data-dpg]').forEach(b => b.onclick = () => {
     const p = c.pagamentos.find(x => x.id === b.dataset.dpg);
     if (!confirm(`Apagar o pagamento de ${reais(p.valor)} (${dataBR(p.data)})?`)) return;
@@ -787,7 +798,7 @@ function textoCidade(c) {
 const VAGAS = { M: 30, F: 40 };
 const PRECO_INSC = 60;
 const SEXO = { M: 'Homem', F: 'Mulher' };
-let modo = localStorage.getItem('tes-modo') === 'insc' ? 'insc' : 'camisas';
+let modo = ['insc', 'caixa'].includes(localStorage.getItem('tes-modo')) ? localStorage.getItem('tes-modo') : 'camisas';
 
 // Ordem de chegada no geral: os primeiros 30 homens e 40 mulheres têm vaga; o resto fica na espera
 function vagas() {
@@ -843,9 +854,9 @@ function criarCidade(nome) {
 }
 
 function renderModos() {
-  $('#modos').innerHTML = [['camisas', 'Camisas'], ['insc', 'Inscrições']].map(([k, r]) => `<button data-m="${k}" aria-pressed="${modo === k}">${r}</button>`).join('');
+  $('#modos').innerHTML = [['camisas', 'Camisas'], ['insc', 'Inscrições'], ['caixa', 'Caixa']].map(([k, r]) => `<button data-m="${k}" aria-pressed="${modo === k}">${r}</button>`).join('');
   $('#modos').querySelectorAll('button').forEach(b => b.onclick = () => { modo = b.dataset.m; localStorage.setItem('tes-modo', modo); render(); scrollTo(0, 0); });
-  $('#subtitulo').textContent = modo === 'insc' ? 'Inscrições do alojamento por cidade' : 'Camisas por cidade · pedidos e pagamentos';
+  $('#subtitulo').textContent = modo === 'insc' ? 'Inscrições do alojamento por cidade' : modo === 'caixa' ? 'Caixa real · Pix e dinheiro' : 'Camisas por cidade · pedidos e pagamentos';
 }
 
 function renderHomeInsc() {
@@ -977,11 +988,12 @@ Ana Clara - F">${esc(u.iTexto || '')}</textarea>
       <h3>Pagamentos das inscrições</h3>
       <div class="painel pag">
         ${(c.pagInsc || []).slice().sort((a, b) => (a.data || '').localeCompare(b.data || '')).map(p => `
-          <div class="pg"><b>${reais(p.valor)}</b><span>${dataBR(p.data)}${p.obs ? ' · ' + esc(p.obs) : ''}</span><button data-dpi="${p.id}" aria-label="Apagar pagamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nenhum pagamento lançado.</p>'}
+          <div class="pg"><b>${reais(p.valor)}</b><span>${dataBR(p.data)}${p.obs ? ' · ' + esc(p.obs) : ''}</span>${btnForma(p.forma, 'data-fmpi', p.id)}<button data-dpi="${p.id}" aria-label="Apagar pagamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nenhum pagamento lançado.</p>'}
         <div class="form-pg" style="margin-top:10px">
           <div><label class="l" for="piValor">Valor (R$)</label><input class="c" id="piValor" inputmode="decimal" placeholder="0,00"></div>
+          <div>${selForma('piForma')}</div>
           <div><label class="l" for="piData">Data</label><input class="c" id="piData" type="date" value="${hoje()}"></div>
-          <div class="full"><label class="l" for="piObs">Observação</label><input class="c" id="piObs" placeholder="Ex.: pix do líder"></div>
+          <div><label class="l" for="piObs">Observação</label><input class="c" id="piObs" placeholder="Ex.: pix do líder"></div>
           <button class="btn ouro full" id="piAdd">+ Lançar pagamento</button>
         </div>
       </div>
@@ -1034,8 +1046,9 @@ Ana Clara - F">${esc(u.iTexto || '')}</textarea>
   $('#piAdd').onclick = () => {
     const valor = parseFloat($('#piValor').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
     if (!(valor > 0)) { $('#piValor').focus(); toast('Digite o valor.'); return; }
-    salvar(aberta, { pagInsc: [...(c.pagInsc || []), { id: uid(), valor: Math.round(valor * 100) / 100, data: $('#piData').value || hoje(), obs: $('#piObs').value.trim() }] }, `${reais(valor)} lançado.`);
+    salvar(aberta, { pagInsc: [...(c.pagInsc || []), { id: uid(), valor: Math.round(valor * 100) / 100, forma: $('#piForma').value, data: $('#piData').value || hoje(), obs: $('#piObs').value.trim() }] }, `${reais(valor)} lançado.`);
   };
+  S.querySelectorAll('[data-fmpi]').forEach(b => b.onclick = () => salvar(aberta, { pagInsc: c.pagInsc.map(x => x.id === b.dataset.fmpi ? { ...x, forma: outraForma(x.forma) } : x) }));
   S.querySelectorAll('[data-dpi]').forEach(b => b.onclick = () => {
     const p = c.pagInsc.find(x => x.id === b.dataset.dpi);
     if (!confirm(`Apagar o pagamento de ${reais(p.valor)} (${dataBR(p.data)})?`)) return;
@@ -1111,7 +1124,7 @@ function renderEvento() {
       <div class="painel pag">
         ${lanc.map(l => `<div class="pg"><b style="color:${l.tipo === 'saida' ? 'var(--nao)' : 'var(--ok)'}">${l.tipo === 'saida' ? '−' : '+'} ${reais(l.valor)}</b>
           <span><b style="font:inherit;font-weight:700;color:var(--pet)">${esc(l.cat)}${l.qtd ? ` · ${l.qtd} un.` : ''}</b><br>${dataBR(l.data)}${l.obs ? ' · ' + esc(l.obs) : ''}</span>
-          <button data-dl="${l.id}" aria-label="Apagar lançamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nada lançado ainda.</p>'}
+          ${btnForma(l.forma, 'data-fml', l.id)}<button data-dl="${l.id}" aria-label="Apagar lançamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nada lançado ainda.</p>'}
         <div class="abas" id="evTipo" style="margin-top:12px">
           <button data-t="entrada" aria-pressed="${u.tipo === 'entrada'}">+ Entrada</button>
           <button data-t="saida" aria-pressed="${u.tipo === 'saida'}">− Saída</button>
@@ -1119,9 +1132,10 @@ function renderEvento() {
         <div class="form-pg" style="margin-top:8px">
           <div class="full"><label class="l" for="evCat">Tipo</label><select class="c" id="evCat">${cats.map(k => `<option${k === cat ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
           ${cat === VENDA_EXTRA ? `<div><label class="l" for="evQtd">Camisas</label><input class="c" id="evQtd" type="number" min="1" value="1" inputmode="numeric"></div>` : ''}
-          <div${cat === VENDA_EXTRA ? '' : ' class="full"'}><label class="l" for="evValor">Valor (R$)</label><input class="c" id="evValor" inputmode="decimal" placeholder="0,00" value="${cat === VENDA_EXTRA ? String(PRECO) : ''}"></div>
+          <div><label class="l" for="evValor">Valor (R$)</label><input class="c" id="evValor" inputmode="decimal" placeholder="0,00" value="${cat === VENDA_EXTRA ? String(PRECO) : ''}"></div>
+          <div>${selForma('evForma')}</div>
           <div><label class="l" for="evData">Data</label><input class="c" id="evData" type="date" value="${hoje()}"></div>
-          <div><label class="l" for="evObs">${u.tipo === 'saida' ? 'Para quem' : 'Observação'}</label><input class="c" id="evObs" placeholder="${u.tipo === 'saida' ? 'Ex.: nome do cantor' : 'Ex.: pix, dinheiro'}"></div>
+          <div${cat === VENDA_EXTRA ? ' class="full"' : ''}><label class="l" for="evObs">${u.tipo === 'saida' ? 'Para quem' : 'Observação'}</label><input class="c" id="evObs" placeholder="${u.tipo === 'saida' ? 'Ex.: nome do cantor' : 'Ex.: pix, dinheiro'}"></div>
           <button class="btn ${u.tipo === 'saida' ? 'pri' : 'ouro'} full" id="evAdd">${u.tipo === 'saida' ? '− Lançar saída' : '+ Lançar entrada'}</button>
         </div>
       </div>
@@ -1144,10 +1158,11 @@ function renderEvento() {
   $('#evAdd').onclick = () => {
     const valor = parseFloat($('#evValor').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
     if (!(valor > 0)) { $('#evValor').focus(); toast('Digite o valor.'); return; }
-    const l = { id: uid(), tipo: u.tipo, cat, valor: Math.round(valor * 100) / 100, data: $('#evData').value || hoje(), obs: $('#evObs').value.trim() };
+    const l = { id: uid(), tipo: u.tipo, cat, valor: Math.round(valor * 100) / 100, forma: $('#evForma').value, data: $('#evData').value || hoje(), obs: $('#evObs').value.trim() };
     if (cat === VENDA_EXTRA) l.qtd = Math.max(1, parseInt($('#evQtd').value) || 1);
     salvarEvento({ lanc: [...(evento.lanc || []), l] }, `${u.tipo === 'saida' ? 'Saída' : 'Entrada'} de ${reais(valor)} lançada.`);
   };
+  S.querySelectorAll('[data-fml]').forEach(b => b.onclick = () => salvarEvento({ lanc: evento.lanc.map(x => x.id === b.dataset.fml ? { ...x, forma: outraForma(x.forma) } : x) }));
   S.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
     const l = evento.lanc.find(x => x.id === b.dataset.dl);
     if (!confirm(`Apagar "${l.cat}" de ${reais(l.valor)} (${dataBR(l.data)})?`)) return;
@@ -1171,9 +1186,200 @@ function textoEvento() {
   return L.join('\n');
 }
 
+/* =================== CAIXA (tesouraria real: Pix e dinheiro) =================== */
+// Documento separado na mesma coleção. Junta o que já entrou nas outras abas com os lançamentos daqui.
+const CX = '_caixa';
+let caixa = { lanc: [] };
+const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro' };
+const FABRICA = 'Fábrica das camisas';
+const CAT_CX = {
+  receita: ['Oferta / doação', 'Patrocínio', 'Venda', 'Outra receita', 'Saldo inicial'],
+  gasto: [FABRICA, 'Alimentação', 'Som e estrutura', 'Cantores / banda', 'Pregadores', 'Transporte', 'Hospedagem', 'Decoração', 'Material', 'Outro gasto'],
+};
+const outraForma = f => f === 'pix' ? 'dinheiro' : 'pix';
+const formaPadrao = () => localStorage.getItem('tes-forma') === 'dinheiro' ? 'dinheiro' : 'pix';
+const selForma = id => `<label class="l" for="${id}">Forma</label><select class="c" id="${id}" onchange="localStorage.setItem('tes-forma',this.value)">${Object.entries(FORMAS).map(([k, r]) => `<option value="${k}"${k === formaPadrao() ? ' selected' : ''}>${r}</option>`).join('')}</select>`;
+// etiqueta que troca Pix ⇄ Dinheiro com um toque (pagamentos antigos ficam "Pix ou dinheiro?")
+const btnForma = (f, attr, id) => `<button class="fm${f ? '' : ' fm-x'}" ${attr}="${id}" title="Trocar Pix / dinheiro">${FORMAS[f] || 'Pix ou dinheiro?'}</button>`;
+const lerValor = v => parseFloat(String(v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+const uc = { tipo: 'receita', sit: 'real', filtro: 'todos', rasc: {} };
+
+function salvarCaixa(dados, msg) {
+  caixa = { ...caixa, ...dados };
+  COL.doc(CX).set({ ...caixa, atualizado: firebase.firestore.FieldValue.serverTimestamp() })
+    .then(() => msg && toast(msg)).catch(e => toast('Não salvou: ' + e.message, 4000));
+  render();
+}
+
+// Todo dinheiro que já entrou ou saiu de verdade, com a forma
+function movimentos() {
+  const m = [];
+  Object.values(cidades).forEach(c => {
+    (c.pagamentos || []).forEach(p => m.push({ orig: 'Camisas (cidades)', v: +p.valor || 0, f: p.forma }));
+    (c.pagInsc || []).forEach(p => m.push({ orig: 'Inscrições', v: +p.valor || 0, f: p.forma }));
+  });
+  (evento.lanc || []).forEach(l => m.push({ orig: 'Evento', v: (l.tipo === 'saida' ? -1 : 1) * (+l.valor || 0), f: l.forma }));
+  (caixa.lanc || []).filter(l => l.sit === 'real').forEach(l => {
+    if (l.tipo === 'transf') { m.push({ orig: 'Transferências', v: -l.valor, f: l.forma }, { orig: 'Transferências', v: +l.valor, f: outraForma(l.forma) }); }
+    else m.push({ orig: 'Lançamentos do caixa', v: (l.tipo === 'gasto' ? -1 : 1) * (+l.valor || 0), f: l.forma });
+  });
+  return m;
+}
+function contasCaixa() {
+  const m = movimentos();
+  const por = (l, f) => soma(l.filter(x => (x.f || '?') === f), x => x.v);
+  const origens = ['Camisas (cidades)', 'Inscrições', 'Evento', 'Lançamentos do caixa', 'Transferências']
+    .map(o => { const l = m.filter(x => x.orig === o); return { o, pix: por(l, 'pix'), din: por(l, 'dinheiro'), sem: por(l, '?'), tot: soma(l, x => x.v), n: l.length }; }).filter(o => o.n);
+  const pix = por(m, 'pix'), din = por(m, 'dinheiro'), semF = por(m, '?');
+  const lista = Object.values(cidades);
+  const aRecCam = soma(lista, c => Math.max(0, qtdCidade(c) * PRECO - pagoCidade(c)));
+  const V = vagas(), aRecInsc = soma(lista, c => Math.max(0, devidoInsc(c, V) - pagoInsc(c)));
+  const est = (caixa.lanc || []).filter(l => l.sit === 'est');
+  const recEst = soma(est.filter(l => l.tipo === 'receita'), l => +l.valor || 0), gasEst = soma(est.filter(l => l.tipo === 'gasto'), l => +l.valor || 0);
+  const fabPago = soma((caixa.lanc || []).filter(l => l.tipo === 'gasto' && l.cat === FABRICA), l => +l.valor || 0);
+  const fabCusto = contasLucro(lista.flatMap(itens).concat(itensExtras()), 0).custo, fabFalta = Math.max(0, fabCusto - fabPago);
+  const total = pix + din + semF;
+  return { pix, din, semF, total, origens, aRecCam, aRecInsc, recEst, gasEst, fabCusto, fabPago, fabFalta,
+    previsto: total + aRecCam + aRecInsc + recEst - gasEst - fabFalta };
+}
+
+function renderHomeCaixa() {
+  const k = contasCaixa();
+  const todos = (caixa.lanc || []).slice().sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.t || 0) - (a.t || 0));
+  const lanc = todos.filter(l => uc.filtro === 'todos' || (uc.filtro === 'est' ? l.sit === 'est' : l.sit !== 'est'));
+  const tr = uc.tipo === 'transf', cats = CAT_CX[uc.tipo] || [], R = uc.rasc;
+  const ln = (rot, sub, v, cls = '') => `<div class="ln${cls}"><span>${rot}${sub ? `<small>${sub}</small>` : ''}</span><b class="${v < 0 ? 'neg' : ''}">${reais(v)}</b></div>`;
+  $('#home').innerHTML = `
+    <section class="hero">
+      <p class="lbl">Em caixa hoje</p>
+      <p class="big ${k.total < 0 ? 'neg' : ''}">${reais(k.total)}</p>
+      <div class="vagas2 cx2" style="margin-top:12px">
+        <div><p class="lbl">Pix</p><p class="big">${reais(k.pix)}</p></div>
+        <div><p class="lbl">Dinheiro</p><p class="big">${reais(k.din)}</p></div>
+      </div>
+      ${k.semF ? `<p class="aviso-cx">${reais(k.semF)} em pagamentos sem forma marcada. Toque em "Pix ou dinheiro?" nos pagamentos das cidades e do evento.</p>` : ''}
+    </section>
+
+    <h2>Previsão <small>até o fim do CRJ</small></h2>
+    <div class="lucro">
+      ${ln('Em caixa hoje', 'Pix + dinheiro', k.total)}
+      ${k.aRecCam ? ln('+ A receber das camisas', 'o que as cidades ainda devem', k.aRecCam) : ''}
+      ${k.aRecInsc ? ln('+ A receber das inscrições', 'só quem tem vaga', k.aRecInsc) : ''}
+      ${k.recEst ? ln('+ Receitas estimadas', 'lançadas como estimativa', k.recEst) : ''}
+      ${k.gasEst ? ln('− Gastos estimados', 'lançados como estimativa', -k.gasEst) : ''}
+      ${k.fabFalta ? ln('− Fábrica das camisas a pagar', `custo calculado ${reais(k.fabCusto)}${k.fabPago ? ` − já pago ${reais(k.fabPago)}` : ''}`, -k.fabFalta) : ''}
+      ${ln('Saldo previsto', 'se tudo sair como estimado', k.previsto, ' tot')}
+    </div>
+
+    <h2>Lançar <small>gasto ou receita</small></h2>
+    <div class="painel">
+      <div class="abas" id="cxTipo">
+        <button data-t="receita" aria-pressed="${uc.tipo === 'receita'}">+ Receita</button>
+        <button data-t="gasto" aria-pressed="${uc.tipo === 'gasto'}">− Gasto</button>
+        <button data-t="transf" aria-pressed="${tr}">Pix ⇄ Dinheiro</button>
+      </div>
+      ${tr ? '<p class="dica" style="margin:8px 0 0">Para quando o dinheiro vivo é depositado na conta, ou um Pix é sacado.</p>' : `
+      <div class="abas" id="cxSit" style="margin-top:8px">
+        <button data-s="real" aria-pressed="${uc.sit === 'real'}">Realizado</button>
+        <button data-s="est" aria-pressed="${uc.sit === 'est'}">Estimativa</button>
+      </div>`}
+      <div class="form-pg" style="margin-top:10px">
+        ${tr ? `<div class="full"><label class="l" for="cxForma">Direção</label><select class="c" id="cxForma"><option value="dinheiro">Dinheiro → Pix (depósito)</option><option value="pix"${R.forma === 'pix' ? ' selected' : ''}>Pix → Dinheiro (saque)</option></select></div>`
+          : `<div class="full"><label class="l" for="cxCat">Categoria</label><select class="c" id="cxCat">${cats.map(c => `<option${c === R.cat ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div class="full"><label class="l" for="cxDesc">Descrição</label><input class="c" id="cxDesc" value="${esc(R.desc || '')}" placeholder="${uc.tipo === 'gasto' ? 'Ex.: almoço do sábado, cantor fulano' : 'Ex.: oferta da AD Patu'}"></div>`}
+        <div><label class="l" for="cxValor">Valor (R$)</label><input class="c" id="cxValor" inputmode="decimal" placeholder="0,00" value="${esc(R.valor || '')}"></div>
+        ${tr ? '' : `<div>${selForma('cxForma')}</div>`}
+        <div${tr ? '' : ' class="full"'}><label class="l" for="cxData">${uc.sit === 'est' && !tr ? 'Data prevista' : 'Data'}</label><input class="c" id="cxData" type="date" value="${R.data || hoje()}"></div>
+        <button class="btn ${uc.tipo === 'gasto' ? 'pri' : 'ouro'} full" id="cxAdd">${tr ? 'Lançar transferência' : `${uc.tipo === 'gasto' ? '− Lançar gasto' : '+ Lançar receita'}${uc.sit === 'est' ? ' estimado' : ''}`}</button>
+      </div>
+    </div>
+
+    <h2>Lançamentos <small>${todos.length}</small></h2>
+    <div class="abas" id="cxFiltro" style="margin-bottom:8px">
+      ${[['todos', 'Todos'], ['real', 'Realizados'], ['est', 'Estimativas']].map(([f, r]) => `<button data-f="${f}" aria-pressed="${uc.filtro === f}">${r}</button>`).join('')}
+    </div>
+    <div class="painel pag">
+      ${lanc.map(l => { const tr = l.tipo === 'transf', g = l.tipo === 'gasto';
+        return `<div class="pg${l.sit === 'est' ? ' est' : ''}"><b style="color:${tr ? 'var(--pet)' : g ? 'var(--nao)' : 'var(--ok)'}">${tr ? '⇄' : g ? '−' : '+'} ${reais(l.valor)}</b>
+          <span><b class="cx-t">${tr ? (l.forma === 'dinheiro' ? 'Dinheiro → Pix' : 'Pix → Dinheiro') : esc(l.cat)}${l.desc ? ' · ' + esc(l.desc) : ''}</b><br>${dataBR(l.data)}${tr ? '' : ` · ${FORMAS[l.forma] || ''}`}${l.sit === 'est' ? ' · <i class="tag-est">estimativa</i>' : ''}</span>
+          ${l.sit === 'est' ? `<button class="ok" data-real="${l.id}" title="Aconteceu: marcar como realizado" aria-label="Marcar como realizado">✓</button>` : ''}
+          <button data-dcx="${l.id}" aria-label="Apagar lançamento">✕</button></div>`; }).join('') || '<p class="vazio" style="padding:8px">Nada por aqui ainda.</p>'}
+    </div>
+
+    ${k.origens.length ? `<h2>De onde veio <small>dinheiro realizado</small></h2>
+    <div class="lucro">
+      ${k.origens.map(o => `<div class="ln"><span>${o.o}<small>Pix ${reais(o.pix)} · dinheiro ${reais(o.din)}${o.sem ? ` · <span style="color:var(--nao);font-weight:700">sem forma ${reais(o.sem)}</span>` : ''}</small></span><b class="${o.tot < 0 ? 'neg' : ''}">${reais(o.tot)}</b></div>`).join('')}
+    </div>` : ''}
+
+    <div class="acoes">
+      <button class="btn pri" id="cxCopiar">Copiar resumo do caixa</button>
+      <button class="btn" id="cxCsv">Baixar extrato</button>
+    </div>`;
+
+  const H = $('#home');
+  const guarda = () => { if ($('#cxDesc')) uc.rasc.desc = $('#cxDesc').value; if ($('#cxCat')) uc.rasc.cat = $('#cxCat').value; uc.rasc.valor = $('#cxValor').value; uc.rasc.data = $('#cxData').value; };
+  H.querySelectorAll('#cxTipo button').forEach(b => b.onclick = () => { guarda(); uc.tipo = b.dataset.t; uc.rasc.cat = null; renderHome(); });
+  H.querySelectorAll('#cxSit button').forEach(b => b.onclick = () => { guarda(); uc.sit = b.dataset.s; renderHome(); });
+  H.querySelectorAll('#cxFiltro button').forEach(b => b.onclick = () => { guarda(); uc.filtro = b.dataset.f; renderHome(); });
+  $('#cxAdd').onclick = () => {
+    const valor = lerValor($('#cxValor').value);
+    if (!(valor > 0)) { $('#cxValor').focus(); toast('Digite o valor.'); return; }
+    const l = { id: uid(), tipo: uc.tipo, sit: tr ? 'real' : uc.sit, forma: $('#cxForma').value, valor: Math.round(valor * 100) / 100, data: $('#cxData').value || hoje(), t: Date.now() };
+    if (!tr) { l.cat = $('#cxCat').value; l.desc = $('#cxDesc').value.trim(); }
+    uc.rasc = {};
+    salvarCaixa({ lanc: [...(caixa.lanc || []), l] }, tr ? 'Transferência lançada.' : `${uc.tipo === 'gasto' ? 'Gasto' : 'Receita'} de ${reais(valor)} lançado${uc.tipo === 'receita' ? 'a' : ''}.`);
+  };
+  H.querySelectorAll('[data-real]').forEach(b => b.onclick = () => {
+    const l = caixa.lanc.find(x => x.id === b.dataset.real);
+    const v = prompt(`Quanto foi de verdade? (${l.cat}${l.desc ? ' · ' + l.desc : ''})`, String(l.valor).replace('.', ','));
+    if (v === null) return;
+    const valor = lerValor(v);
+    if (!(valor > 0)) { toast('Valor inválido.'); return; }
+    const f = confirm(`Foi no Pix?\nOK = Pix · Cancelar = Dinheiro`) ? 'pix' : 'dinheiro';
+    salvarCaixa({ lanc: caixa.lanc.map(x => x.id === l.id ? { ...x, sit: 'real', valor: Math.round(valor * 100) / 100, forma: f, data: hoje(), previsto: l.valor } : x) }, 'Marcado como realizado.');
+  });
+  H.querySelectorAll('[data-dcx]').forEach(b => b.onclick = () => {
+    const l = caixa.lanc.find(x => x.id === b.dataset.dcx);
+    if (!confirm(`Apagar ${l.tipo === 'transf' ? 'a transferência' : `"${l.cat}"`} de ${reais(l.valor)} (${dataBR(l.data)})?`)) return;
+    salvarCaixa({ lanc: caixa.lanc.filter(x => x.id !== l.id) }, 'Lançamento apagado.');
+  });
+  $('#cxCopiar').onclick = () => copiar(textoCaixa(k));
+  $('#cxCsv').onclick = () => {
+    const L = [['Data', 'Origem', 'Tipo', 'Situação', 'Categoria', 'Descrição', 'Forma', 'Valor']];
+    const br = v => v.toFixed(2).replace('.', ',');
+    Object.values(cidades).forEach(c => {
+      (c.pagamentos || []).forEach(p => L.push([dataBR(p.data), 'Camisas · ' + c.cidade, 'Receita', 'Realizado', 'Camisas', p.obs || '', FORMAS[p.forma] || '?', br(+p.valor)]));
+      (c.pagInsc || []).forEach(p => L.push([dataBR(p.data), 'Inscrições · ' + c.cidade, 'Receita', 'Realizado', 'Inscrições', p.obs || '', FORMAS[p.forma] || '?', br(+p.valor)]));
+    });
+    (evento.lanc || []).forEach(l => L.push([dataBR(l.data), 'Evento', l.tipo === 'saida' ? 'Gasto' : 'Receita', 'Realizado', l.cat, l.obs || '', FORMAS[l.forma] || '?', br((l.tipo === 'saida' ? -1 : 1) * l.valor)]));
+    (caixa.lanc || []).forEach(l => L.push([dataBR(l.data), 'Caixa', l.tipo === 'transf' ? 'Transferência' : l.tipo === 'gasto' ? 'Gasto' : 'Receita', l.sit === 'est' ? 'Estimativa' : 'Realizado',
+      l.tipo === 'transf' ? (l.forma === 'dinheiro' ? 'Dinheiro → Pix' : 'Pix → Dinheiro') : l.cat, l.desc || '', l.tipo === 'transf' ? '' : FORMAS[l.forma], br((l.tipo === 'gasto' ? -1 : 1) * l.valor)]));
+    L.push([], ['Em caixa', '', '', '', '', '', 'Pix', br(k.pix)], ['', '', '', '', '', '', 'Dinheiro', br(k.din)], ['', '', '', '', '', '', 'Total', br(k.total)]);
+    const csv = '﻿' + L.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `caixa-crj-2027-${hoje()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  };
+}
+
+function textoCaixa(k) {
+  const L = ['💼 *CAIXA · CRJ 2027*', '', `💰 Em caixa: *${reais(k.total)}*`, `📲 Pix: ${reais(k.pix)}`, `💵 Dinheiro: ${reais(k.din)}`];
+  if (k.semF) L.push(`⚠️ Sem forma marcada: ${reais(k.semF)}`);
+  L.push('', '*Previsão*');
+  if (k.aRecCam) L.push(`➕ A receber das camisas: ${reais(k.aRecCam)}`);
+  if (k.aRecInsc) L.push(`➕ A receber das inscrições: ${reais(k.aRecInsc)}`);
+  if (k.recEst) L.push(`➕ Receitas estimadas: ${reais(k.recEst)}`);
+  if (k.gasEst) L.push(`➖ Gastos estimados: ${reais(k.gasEst)}`);
+  if (k.fabFalta) L.push(`➖ Fábrica das camisas a pagar: ${reais(k.fabFalta)}`);
+  L.push(`📊 Saldo previsto: *${reais(k.previsto)}*`);
+  const g = (caixa.lanc || []).filter(l => l.tipo === 'gasto' && l.sit === 'real');
+  if (g.length) { L.push('', '*Gastos realizados*'); CAT_CX.gasto.forEach(c => { const v = soma(g.filter(l => l.cat === c), l => +l.valor || 0); if (v) L.push(`➖ ${c}: ${reais(v)}`); }); }
+  return L.join('\n');
+}
+
 /* =================== SINCRONIZAÇÃO =================== */
 function render() {
-  renderHome();
+  const f = document.activeElement;
+  if (!(f && $('#home').contains(f) && /INPUT|TEXTAREA|SELECT/.test(f.tagName) && f.id !== 'novaCidade')) renderHome();
   if (!aberta) return;
   // não redesenhar a tela da cidade enquanto alguém digita nela
   const a = document.activeElement;
@@ -1183,12 +1389,13 @@ function render() {
 const sync = (cls, txt) => { $('#sync').className = 'sync ' + cls; $('#sync span').textContent = txt; };
 COL.onSnapshot(snap => {
   const novo = {};
-  let ev = { extras: {}, lanc: [] };
+  let ev = { extras: {}, lanc: [] }, cx = { lanc: [] };
   snap.forEach(d => {
     if (d.id === EV) { ev = { extras: {}, lanc: [], ...d.data() }; delete ev.atualizado; return; }
+    if (d.id === CX) { cx = { lanc: [], ...d.data() }; delete cx.atualizado; return; }
     novo[d.id] = { id: d.id, pessoas: [], avulsas: {}, pagamentos: [], inscritos: [], pagInsc: [], ...d.data() };
   });
-  cidades = novo; evento = ev;
+  cidades = novo; evento = ev; caixa = cx;
   sync(snap.metadata.fromCache ? '' : 'on', snap.metadata.hasPendingWrites ? 'salvando' : snap.metadata.fromCache ? 'offline' : 'salvo');
   render();
 }, e => { sync('off', 'sem acesso'); $('#home').innerHTML = `<p class="vazio">Não consegui abrir os dados (${esc(e.message)}).<br>As regras do Firestore precisam liberar a coleção crj-tesouraria.</p>`; });
