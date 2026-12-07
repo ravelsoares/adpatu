@@ -444,7 +444,7 @@ footer img{width:38px}
 <!-- ================= 06 INSCRIÇÃO ================= -->
 <section class="sec" id="inscricao">
   <div class="wrap">
-    <div class="cab rv"><span class="num">06</span><span class="caps">Inscrição</span><h2>Sua <span class="serif">vaga</span></h2></div>
+    <div class="cab rv"><span class="num">06</span><span class="caps">Alojamento</span><h2>Sua <span class="serif">vaga</span></h2></div>
     <div class="insc rv" id="insc"></div>
     <div class="convite rv">
       <p class="texto">Tem alguém que precisa ouvir isso. Chama.</p>
@@ -722,10 +722,10 @@ mala(false);
 (() => {
   const I = CONFIG.inscricao;
   $('#insc').innerHTML = I.aberta
-    ? `<h3>Inscrições abertas</h3><p>${I.valor ? `Valor: <b>${brl(I.valor)}</b>. ` : ''}Garanta a sua antes que acabe.</p><button class="bt cheio" id="inscBt">Fazer inscrição</button>`
-    : `<div class="selo">EM<br>BREVE</div><h3>Ainda<br>não abriu</h3><p>${I.valor ? `A inscrição custa <b>${brl(I.valor)}</b>. Como se inscrever sai logo.` : 'Valor e forma de inscrição saem logo.'} Quer saber primeiro?</p><button class="bt cheio" id="inscBt">Me avisa</button>`;
+    ? `<h3>Inscrições abertas</h3><p>O CRJ é aberto a todos. A inscrição${I.valor ? ` de <b>${brl(I.valor)}</b>` : ''} é só pra quem vai ficar no alojamento, e as vagas são poucas. Ela é feita com o líder de jovens da sua cidade.</p><button class="bt cheio" id="inscBt">Tirar dúvida</button>`
+    : `<div class="selo">EM<br>BREVE</div><h3>Ainda<br>não abriu</h3><p>O CRJ é aberto a todos, não precisa de inscrição pra participar. A inscrição${I.valor ? ` de <b>${brl(I.valor)}</b>` : ''} é só pra quem vai ficar no <b>alojamento</b>, e as vagas são poucas. Quer saber quando abrir?</p><button class="bt cheio" id="inscBt">Me avisa</button>`;
   $('#inscBt').onclick = () => I.aberta && I.link ? window.open(I.link, '_blank')
-    : wa(I.aberta ? 'Oi! Quero fazer minha inscrição no CRJ 2027.' : 'Oi! Quero ser avisado(a) quando abrirem as inscrições do CRJ 2027.');
+    : wa(I.aberta ? 'Oi! Quero ficar no alojamento do CRJ 2027. Como faço a inscrição?' : 'Oi! Quero ser avisado(a) quando abrirem as inscrições do alojamento do CRJ 2027.');
 })();
 
 /* ---------- compartilhar ---------- */
@@ -739,7 +739,8 @@ $('#copiar').onclick = async () => { try { await navigator.clipboard.writeText(U
 /* ---------- dúvidas ---------- */
 const FAQ = [
   ['Quando e onde vai ser?', () => `Em Patu/RN, de ${$('#quando').textContent} de ${parseDia(CONFIG.inicio).getFullYear()}.${CONFIG.datasConfirmadas ? '' : ' As datas ainda são previstas; a confirmação sai no @umadcamp_.'}`],
-  ['Quanto custa a inscrição?', () => CONFIG.inscricao.valor ? `${brl(CONFIG.inscricao.valor)}.${CONFIG.inscricao.aberta ? '' : ' As inscrições ainda não abriram; toque em "Me avisa" na parte de inscrição.'}` : 'O valor ainda vai ser divulgado. Toque em "Me avisa" na parte de inscrição.'],
+  ['Preciso pagar pra participar?', () => 'Não. O CRJ é aberto a todos. Só paga quem vai ficar no alojamento.'],
+  ['Como funciona o alojamento?', () => `As vagas são limitadas e a inscrição${CONFIG.inscricao.valor ? ` custa ${brl(CONFIG.inscricao.valor)}` : ' tem valor ainda a divulgar'}. Ela é feita com o líder de jovens da sua cidade.${CONFIG.inscricao.aberta ? '' : ' As inscrições ainda não abriram; toque em "Me avisa" na parte do alojamento.'}`],
   ['Como compro a camisa?', () => `Com o líder de jovens da sua congregação. Cada uma custa ${brl(CONFIG.camisa.preco)}, em 2 parcelas (${brl(25)} + ${brl(CONFIG.camisa.preco - 25)}). O pedido só entra na lista depois da 1ª, até ${CONFIG.camisa.prazo1}. Se você não é do Campo Eclesiástico de Patu, fale com a gente pelo botão na parte da camisa.`],
   ['Quais cores tem a camisa?', () => 'Azul petróleo e bege, nos modelos Masculina e Baby look.'],
   ['Posso levar alguém que não é da igreja?', () => 'Deve. O convite é pra todo mundo.'],

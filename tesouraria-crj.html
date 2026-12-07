@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Tesouraria · Camisas CRJ 2027</title>
+<title>Tesouraria · CRJ 2027</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#043e44">
 <link rel="icon" href="/images/logo.png">
@@ -44,7 +44,7 @@ h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
 .lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .bar{height:10px;border-radius:9px;background:rgba(246,228,194,.18);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ouro),var(--ouro2))}
-.hero .linha{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfdcd3;margin-top:6px}
+.hero .linha{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;font-size:13px;color:#cfdcd3;margin-top:6px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .trio div{background:rgba(246,228,194,.08);border-radius:12px;padding:10px}
 .trio b{display:block;font-family:Anton;font-weight:400;font-size:21px;line-height:1.1;margin-top:3px}
@@ -152,6 +152,16 @@ label.l{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10p
 .form-pg{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
 .form-pg .full{grid-column:1/-1}
 
+.modos{display:flex;gap:4px;background:var(--card2);border-radius:14px;padding:4px;margin:0 0 14px;position:sticky;top:6px;z-index:20;box-shadow:0 6px 16px -12px rgba(0,0,0,.4)}
+.modos button{flex:1;border:0;background:none;border-radius:10px;padding:11px 6px;font-weight:800;font-size:15px;color:var(--mut)}
+.modos button[aria-pressed="true"]{background:var(--pet);color:var(--bg)}
+.vagas2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vagas2 .big{font-size:34px}
+.trio-sm div{padding:10px 8px}
+.trio-sm b{font-size:17px!important;white-space:nowrap}
+.resumo-cid .st{margin-left:0;margin-top:3px}
+.tag-modo{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ouro);color:#fff;border-radius:99px;padding:3px 9px}
+.prev .it.it2{grid-template-columns:1fr 96px 26px}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;max-width:520px;margin:0 auto;background:var(--pet);color:var(--bg);
   border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;transform:translateY(160%);transition:transform .25s}
 .toast.show{transform:none}
@@ -169,10 +179,11 @@ label.l{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10p
     <img src="/images/umadcamp/umadcamp-preto.png" alt="UMADCAMP">
     <div>
       <h1>Tesouraria <span>CRJ 2027</span></h1>
-      <p>Camisas por cidade · pedidos e pagamentos</p>
+      <p id="subtitulo">Camisas por cidade · pedidos e pagamentos</p>
     </div>
     <span class="sync" id="sync"><i></i><span>conectando</span></span>
   </header>
+  <nav class="modos" id="modos" aria-label="Seção"></nav>
   <main id="home"><p class="vazio">Carregando…</p></main>
 </div>
 
@@ -183,7 +194,7 @@ label.l{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10p
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script>
 /* =================== REGRAS =================== */
-const META = 150;
+const META = 350;
 const PRECO = 45;            // cada camisa
 const P1_UMA = 25;           // 1ª parcela de quem pede 1 camisa (2ª = 20)
 const PRAZO_P1 = '30/12';
@@ -381,10 +392,12 @@ function gradeTabela(lista) {
     </tbody><tfoot><tr><td>Total</td>${cols.map(col => `<td>${soma(lista, i => i.cor === col.c && (col.m === null || i.mod === col.m) ? i.qtd : 0)}</td>`).join('')}<td>${soma(lista, i => i.qtd)}</td></tr></tfoot></table></div>`;
 }
 
-function renderHome() {
+function renderHome() { renderModos(); return modo === 'insc' ? renderHomeInsc() : renderHomeCamisas(); }
+function renderHomeCamisas() {
   const lista = Object.values(cidades).sort((a, b) => (a.cidade || '').localeCompare(b.cidade || '', 'pt'));
-  const todos = lista.flatMap(itens);
-  const totCam = soma(todos, i => i.qtd), previsto = totCam * PRECO, recebido = soma(lista, pagoCidade);
+  const pedidos = lista.flatMap(itens), extras = itensExtras(), todos = pedidos.concat(extras);
+  const totCam = soma(pedidos, i => i.qtd), previsto = totCam * PRECO, recebido = soma(lista, pagoCidade);
+  const nEx = soma(extras, i => i.qtd);
   const pct = Math.min(100, Math.round(totCam / META * 100));
   const porCor = id => soma(todos, i => i.cor === id ? i.qtd : 0);
   const baby = soma(todos, i => i.mod === 'Baby look' ? i.qtd : 0);
@@ -396,16 +409,16 @@ function renderHome() {
         <p class="lbl">Camisas pedidas · meta ${META}</p>
         <p class="big">${totCam} <small>/ ${META}</small></p>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="linha"><span>${pct}% da meta</span><span>${lista.length} cidade${lista.length === 1 ? '' : 's'}</span></div>
+        <div class="linha"><span>${pct}% da meta</span><span>${lista.length} cidade${lista.length === 1 ? '' : 's'}${nEx ? ` · +${nEx} extras` : ''}</span></div>
       </div>
-      <div class="trio">
+      <div class="trio trio-sm">
         <div><span class="lbl">Previsto</span><b>${reais(previsto)}</b></div>
         <div class="r"><span class="lbl">Recebido</span><b>${reais(recebido)}</b></div>
         <div class="f"><span class="lbl">Falta</span><b>${reais(Math.max(0, previsto - recebido))}</b></div>
       </div>
     </section>
 
-    ${secaoLucro(todos, recebido)}
+    ${secaoLucro(todos, recebido, nEx)}
 
     <h2>Cidades <small>toque para abrir</small></h2>
     <div class="cidades">
@@ -417,7 +430,9 @@ function renderHome() {
     </div>
     <div class="nova"><input class="c" id="novaCidade" placeholder="Nome da cidade" autocomplete="off"><button class="btn pri" id="addCidade">+ Cidade</button></div>
 
-    <h2>Camisas <small>todas as cidades</small></h2>
+    ${cartaoEvento()}
+
+    <h2>Camisas <small>${nEx ? 'cidades + extras do evento' : 'todas as cidades'}</small></h2>
     <div class="cards">
       ${CORES.map(c => `<div class="card"><p class="lbl"><span class="dot" style="background:${c.css}"></span>${c.nome}</p><p class="big">${porCor(c.id)}</p></div>`).join('')}
       <div class="card"><p class="lbl">Baby look</p><p class="big">${baby}</p></div>
@@ -431,13 +446,14 @@ function renderHome() {
       <button class="btn" id="csv">Baixar planilha</button>
     </div>`;
 
-  $('#home').querySelectorAll('.cid').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  $('#home').querySelectorAll('.cid[data-id]').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  $('#abrirEvento').onclick = () => abrir(EV);
   const add = () => {
     const nome = $('#novaCidade').value.trim();
     if (!nome) { $('#novaCidade').focus(); return; }
     if (Object.values(cidades).some(c => sem(c.cidade) === sem(nome))) { toast('Essa cidade já existe.'); return; }
     const ref = COL.doc();
-    cidades[ref.id] = { id: ref.id, cidade: nome, contato: '', obs: '', pessoas: [], avulsas: {}, pagamentos: [] };
+    cidades[ref.id] = { id: ref.id, cidade: nome, contato: '', obs: '', pessoas: [], avulsas: {}, pagamentos: [], inscritos: [], pagInsc: [] };
     salvar(ref.id, {}, 'Cidade criada.');
     abrir(ref.id);
   };
@@ -460,9 +476,10 @@ function contasLucro(todos, recebido) {
   const tot = soma(todos, i => i.qtd), receita = tot * PRECO;
   const custo = soma(cores, c => c.custo) + custoSemCor;
   const lucro = receita - custo;
-  return { cores, semCor, custoSemCor, tot, receita, custo, lucro, porCamisa: tot ? lucro / tot : 0, caixa: recebido - custo };
+  const ent = totLanc('entrada'), sai = totLanc('saida');
+  return { cores, semCor, custoSemCor, tot, receita, custo, lucro, porCamisa: tot ? lucro / tot : 0, ent, sai, caixa: recebido + ent - sai - custo };
 }
-function secaoLucro(todos, recebido) {
+function secaoLucro(todos, recebido, nEx = 0) {
   const k = contasLucro(todos, recebido);
   return `<h2>Lucro <small>custo da fábrica por cor</small></h2>
     <div class="lucro">
@@ -470,15 +487,16 @@ function secaoLucro(todos, recebido) {
         <small>${c.prox ? `faltam ${c.prox.min - c.qtd} para baixar a ${reais(c.prox.valor)} cada` : 'já na faixa mais barata'}</small></span><b>${reais(c.custo)}</b></div>`).join('')}
       ${k.semCor ? `<div class="ln"><span>Sem cor definida: ${k.semCor} × ${reais(CUSTO_FAIXAS[CUSTO_FAIXAS.length - 1].valor)}<small>defina a cor nas cidades</small></span><b>${reais(k.custoSemCor)}</b></div>` : ''}
       <div class="ln"><span>Custo total da fábrica</span><b>${reais(k.custo)}</b></div>
-      <div class="ln"><span>Receita prevista<small>${k.tot} × ${reais(PRECO)}</small></span><b>${reais(k.receita)}</b></div>
-      <div class="ln tot"><span>Lucro previsto<small>se todos pagarem · ${reais(k.porCamisa)} por camisa</small></span><b class="${k.lucro < 0 ? 'neg' : ''}">${reais(k.lucro)}</b></div>
-      <div class="ln"><span>Caixa hoje<small>recebido (${reais(recebido)}) − custo da fábrica</small></span><b class="${k.caixa < 0 ? 'neg' : 'pos'}">${reais(k.caixa)}</b></div>
+      <div class="ln"><span>Receita prevista<small>${k.tot} × ${reais(PRECO)}${nEx ? `, contando as ${nEx} extras vendidas` : ''}</small></span><b>${reais(k.receita)}</b></div>
+      <div class="ln tot"><span>Lucro previsto das camisas<small>se todos pagarem · ${reais(k.porCamisa)} por camisa</small></span><b class="${k.lucro < 0 ? 'neg' : ''}">${reais(k.lucro)}</b></div>
+      <div class="ln"><span>Caixa hoje<small>recebido das cidades (${reais(recebido)})${k.ent || k.sai ? ` + entradas do evento (${reais(k.ent)}) − saídas (${reais(k.sai)})` : ''} − custo da fábrica</small></span><b class="${k.caixa < 0 ? 'neg' : 'pos'}">${reais(k.caixa)}</b></div>
     </div>`;
 }
 
 function textoResumo(lista, todos) {
-  const tot = soma(todos, i => i.qtd), prev = tot * PRECO, rec = soma(lista, pagoCidade);
+  const tot = soma(lista.flatMap(itens), i => i.qtd), prev = tot * PRECO, rec = soma(lista, pagoCidade), nEx = soma(itensExtras(), i => i.qtd);
   const L = ['👕 *CAMISAS CRJ 2027 · TESOURARIA*', '', `🎯 ${tot}/${META} camisas (${Math.min(100, Math.round(tot / META * 100))}%)`];
+  if (nEx) L.push(`🎪 +${nEx} extras para vender no evento (${vendidasExtra()} vendidas)`);
   CORES.forEach(c => L.push(`${c.emo} ${c.nome}: ${soma(todos, i => i.cor === c.id ? i.qtd : 0)}`));
   L.push('', '*Por cidade*');
   lista.forEach(c => { const st = status(c); L.push(`${st === 'ok' ? '✅' : st === 'meio' ? '🟡' : '⏳'} ${c.cidade}: ${qtdCidade(c)} camisas · ${reais(pagoCidade(c))} de ${reais(qtdCidade(c) * PRECO)}`); });
@@ -486,7 +504,7 @@ function textoResumo(lista, todos) {
   const k = contasLucro(todos, rec);
   L.push('', `🏭 Custo da fábrica: ${reais(k.custo)} (${k.cores.filter(c => c.qtd).map(c => `${c.emo} ${c.qtd} × ${reais(c.unit)}`).join(' · ')})`,
     `📈 Lucro previsto: ${reais(k.lucro)} (${reais(k.porCamisa)} por camisa)`,
-    `💵 Caixa hoje (recebido − custo): ${reais(k.caixa)}`);
+    `💵 Caixa hoje (recebido${k.ent || k.sai ? ' + entradas − saídas do evento' : ''} − custo): ${reais(k.caixa)}`);
   return L.join('\n');
 }
 function textoFabrica(todos) {
@@ -498,13 +516,20 @@ function textoFabrica(todos) {
   const sem = todos.filter(i => i.cor === '?');
   if (sem.length) L.push(`⚠️ Sem cor definida (${soma(sem, i => i.qtd)}): ${linhaTams(sem)}`, '');
   L.push(`*Total: ${soma(todos, i => i.qtd)} camisas*`);
+  const nEx = soma(todos, i => i.extra ? i.qtd : 0);
+  if (nEx) L.push(`(inclui ${nEx} extras para vender no evento)`);
   return L.join('\n');
 }
 function baixarCSV(lista) {
   const L = [['Cidade', 'Nome', 'Modelo', 'Cor', 'Tamanho', 'Quantidade']];
   lista.forEach(c => itens(c).forEach(i => L.push([c.cidade, i.nome || '(sem nome)', i.mod, corDe(i.cor)?.nome || 'sem cor', i.tam === '?' ? 'sem tamanho' : i.tam, i.qtd])));
+  itensExtras().forEach(i => L.push(['Extras do evento', '(para vender)', i.mod, corDe(i.cor)?.nome || 'sem cor', i.tam, i.qtd]));
   L.push([], ['Cidade', 'Camisas', 'Devido', 'Pago', 'Falta']);
   lista.forEach(c => { const q = qtdCidade(c), p = pagoCidade(c); L.push([c.cidade, q, (q * PRECO).toFixed(2).replace('.', ','), p.toFixed(2).replace('.', ','), Math.max(0, q * PRECO - p).toFixed(2).replace('.', ',')]); });
+  if ((evento.lanc || []).length) {
+    L.push([], ['Evento', 'Tipo', 'Data', 'Valor', 'Camisas', 'Observação']);
+    evento.lanc.forEach(l => L.push([l.tipo === 'saida' ? 'Saída' : 'Entrada', l.cat, dataBR(l.data), (l.tipo === 'saida' ? -l.valor : +l.valor).toFixed(2).replace('.', ','), l.qtd || '', l.obs || '']));
+  }
   const csv = '﻿' + L.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -524,7 +549,8 @@ const optsTam = sel => TAMS.concat(['?']).map(t => `<option value="${t}"${t === 
 const optsCor = sel => CORES.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${c.emo} ${c.id === 'azul' ? 'Azul' : 'Bege'}</option>`).join('') + `<option value="?"${sel === '?' ? ' selected' : ''}>?</option>`;
 const optsMod = sel => MODELOS.map(m => `<option${m === sel ? ' selected' : ''}>${m}</option>`).join('');
 
-function renderCidade() {
+function renderCidade() { if (aberta === EV) return renderEvento(); return modo === 'insc' ? renderCidadeInsc() : renderCidadeCamisas(); }
+function renderCidadeCamisas() {
   const c = cidades[aberta];
   if (!c) { fechar(); return; }
   const u = U(aberta);
@@ -756,6 +782,395 @@ function textoCidade(c) {
   return L.join('\n');
 }
 
+/* =================== INSCRIÇÕES (alojamento) =================== */
+// O CRJ é aberto a todos; a inscrição é só para o alojamento.
+const VAGAS = { M: 30, F: 40 };
+const PRECO_INSC = 60;
+const SEXO = { M: 'Homem', F: 'Mulher' };
+let modo = localStorage.getItem('tes-modo') === 'insc' ? 'insc' : 'camisas';
+
+// Ordem de chegada no geral: os primeiros 30 homens e 40 mulheres têm vaga; o resto fica na espera
+function vagas() {
+  const todos = Object.values(cidades).flatMap(c => (c.inscritos || []).map(i => ({ ...i, cid: c.id, cidade: c.cidade })))
+    .sort((a, b) => (a.t || 0) - (b.t || 0) || String(a.id).localeCompare(String(b.id)));
+  const usados = { M: 0, F: 0 }, sit = {}, espera = [];
+  todos.forEach(i => {
+    if (!VAGAS[i.sexo]) { sit[i.id] = 'sem'; return; }
+    if (usados[i.sexo] < VAGAS[i.sexo]) { usados[i.sexo]++; sit[i.id] = 'vaga'; }
+    else { espera.push(i); sit[i.id] = 'espera'; }
+  });
+  return { todos, usados, sit, espera };
+}
+const devidoInsc = (c, V) => (c.inscritos || []).filter(i => V.sit[i.id] === 'vaga').length * PRECO_INSC;
+const pagoInsc = c => soma(c.pagInsc || [], p => +p.valor || 0);
+function statusInsc(c, V) { const d = devidoInsc(c, V), p = pagoInsc(c); return d > 0 && p >= d ? 'ok' : p > 0 ? 'meio' : 'nao'; }
+
+// Lê uma lista de nomes em qualquer formato: títulos "Homens:" / "Mulheres:", "(M)", "- F", "masc", "fem"…
+function lerNomes(txt) {
+  let linhas = txt.split(/\r?\n/);
+  const marcas = linhas.map((l, i) => /lista\s+(de\s+)?(nomes?|inscri|alojamento)/.test(sem(l)) ? i : -1).filter(i => i >= 0);
+  if (marcas.length) linhas = linhas.slice(marcas[marcas.length - 1] + 1);
+  const out = [], ign = []; let ctx = null;
+  const RE_H = /^(homens?|masculino|masc|rapazes|meninos|irmaos|varoes)$/, RE_M = /^(mulheres?|feminino|fem|mocas|meninas|irmas|varoas)$/;
+  for (const linha of linhas) {
+    const raw = linha.replace(/[*_~`]/g, '').trim();
+    if (!raw) continue;
+    let s = raw.replace(RE_EMO, ' ').replace(/^\s*\d{1,3}\s*[.)\-–ºª°]\s*/, '').trim();
+    const n = sem(s).replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (RE_H.test(n) || /^(homens?|masculino|rapazes)\b.*:$/.test(sem(s))) { ctx = 'M'; continue; }
+    if (RE_M.test(n) || /^(mulheres?|feminino|mocas)\b.*:$/.test(sem(s))) { ctx = 'F'; continue; }
+    if (/\b(total|valor|pix|alojamento|inscri|vagas?|lista|r\$)/.test(sem(s))) { ign.push(raw); continue; }
+    let sexo = null;
+    const mk = s.match(/\(\s*([mfMF])\s*\)|[-–:]\s*([mfMF])\s*$|\b(masculino|masc|homem|feminino|fem|mulher)\b\.?/i);
+    if (mk) { const v = sem(mk[1] || mk[2] || mk[3]); sexo = /^(m|masc|masculino|homem)$/.test(v) ? 'M' : 'F'; s = s.replace(mk[0], ' '); }
+    const nome = s.replace(/[^A-Za-zÀ-ÿ'’\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const palavras = nome.split(' ').filter(Boolean);
+    if (nome.replace(/\s/g, '').length < 2 || palavras.length > 7) { ign.push(raw); continue; }
+    out.push({ nome, sexo: sexo || ctx || '?' });
+  }
+  return { itens: out, ign };
+}
+
+function criarCidade(nome) {
+  nome = nome.trim();
+  if (!nome) return null;
+  if (Object.values(cidades).some(c => sem(c.cidade) === sem(nome))) { toast('Essa cidade já existe.'); return null; }
+  const ref = COL.doc();
+  cidades[ref.id] = { id: ref.id, cidade: nome, contato: '', obs: '', pessoas: [], avulsas: {}, pagamentos: [], inscritos: [], pagInsc: [] };
+  salvar(ref.id, {}, 'Cidade criada.');
+  abrir(ref.id);
+  return ref.id;
+}
+
+function renderModos() {
+  $('#modos').innerHTML = [['camisas', 'Camisas'], ['insc', 'Inscrições']].map(([k, r]) => `<button data-m="${k}" aria-pressed="${modo === k}">${r}</button>`).join('');
+  $('#modos').querySelectorAll('button').forEach(b => b.onclick = () => { modo = b.dataset.m; localStorage.setItem('tes-modo', modo); render(); scrollTo(0, 0); });
+  $('#subtitulo').textContent = modo === 'insc' ? 'Inscrições do alojamento por cidade' : 'Camisas por cidade · pedidos e pagamentos';
+}
+
+function renderHomeInsc() {
+  const lista = Object.values(cidades).sort((a, b) => (a.cidade || '').localeCompare(b.cidade || '', 'pt'));
+  const V = vagas();
+  const previsto = (V.usados.M + V.usados.F) * PRECO_INSC, recebido = soma(lista, pagoInsc);
+  const semSexo = V.todos.filter(i => !VAGAS[i.sexo]).length;
+  const barra = (k, cor) => { const u = V.usados[k], t = VAGAS[k], e = V.espera.filter(i => i.sexo === k).length;
+    return `<div><p class="lbl">${k === 'M' ? 'Homens' : 'Mulheres'}</p><p class="big">${u} <small>/ ${t}</small></p>
+      <div class="bar"><i style="width:${Math.min(100, u / t * 100)}%;background:${cor}"></i></div>
+      <div class="linha"><span>${u >= t ? '<b style="color:#f3b7ae">LOTADO</b>' : `restam ${t - u}`}</span><span>${e ? e + ' na espera' : ''}</span></div></div>`; };
+  $('#home').innerHTML = `
+    <section class="hero">
+      <div class="vagas2">${barra('M', 'linear-gradient(90deg,#7d9282,#b9c9bf)')}${barra('F', 'linear-gradient(90deg,var(--ouro),var(--ouro2))')}</div>
+      <div class="trio trio-sm">
+        <div><span class="lbl">Previsto</span><b>${reais(previsto)}</b></div>
+        <div class="r"><span class="lbl">Recebido</span><b>${reais(recebido)}</b></div>
+        <div class="f"><span class="lbl">Falta</span><b>${reais(Math.max(0, previsto - recebido))}</b></div>
+      </div>
+    </section>
+    <p class="dica">Inscrição de ${reais(PRECO_INSC)} só para o alojamento (o CRJ é aberto a todos). As vagas seguem a ordem em que os nomes foram lançados.${semSexo ? ` <b style="color:var(--nao)">${semSexo} inscrito(s) sem sexo definido não ocupam vaga.</b>` : ''}</p>
+
+    <h2>Cidades <small>toque para abrir</small></h2>
+    <div class="cidades">
+      ${lista.map(c => { const ins = c.inscritos || [], m = ins.filter(i => V.sit[i.id] === 'vaga' && i.sexo === 'M').length, f = ins.filter(i => V.sit[i.id] === 'vaga' && i.sexo === 'F').length;
+        const esp = ins.filter(i => V.sit[i.id] === 'espera').length, d = devidoInsc(c, V), pg = pagoInsc(c), st = statusInsc(c, V);
+        return `<button class="cid" data-id="${c.id}">
+          <div><b>${esc(c.cidade)}</b>${ins.length ? `<span class="st st-${st}">${ROT[st]}</span>` : ''}<div class="sub">${m} homens · ${f} mulheres${esp ? ` · <b style="color:var(--nao)">${esp} na espera</b>` : ''} · ${reais(pg)} de ${reais(d)}</div></div>
+          <div class="n">${ins.length}<small>INSCRITOS</small></div>
+          <div class="mbar"><i style="width:${d ? Math.min(100, pg / d * 100) : 0}%"></i></div></button>`; }).join('') || '<p class="vazio">Nenhuma cidade ainda. Adicione a primeira abaixo.</p>'}
+    </div>
+    <div class="nova"><input class="c" id="novaCidade" placeholder="Nome da cidade" autocomplete="off"><button class="btn pri" id="addCidade">+ Cidade</button></div>
+
+    ${V.espera.length ? `<h2>Lista de espera <small>ordem de chegada</small></h2><div class="painel pessoas">
+      ${V.espera.map((i, k) => `<div class="p"><div class="nm"><b>${k + 1}. ${esc(i.nome)}</b><span>${SEXO[i.sexo]} · ${esc(i.cidade)}</span></div></div>`).join('')}</div>` : ''}
+
+    <div class="acoes">
+      <button class="btn pri" id="cpInsc">Copiar resumo</button>
+      <button class="btn" id="csvInsc">Baixar lista</button>
+    </div>`;
+  $('#home').querySelectorAll('.cid').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  $('#addCidade').onclick = () => { if (!criarCidade($('#novaCidade').value)) $('#novaCidade').focus(); };
+  $('#novaCidade').onkeydown = e => { if (e.key === 'Enter') $('#addCidade').click(); };
+  $('#cpInsc').onclick = () => copiar(textoResumoInsc(lista, V));
+  $('#csvInsc').onclick = () => {
+    const L = [['Cidade', 'Nome', 'Sexo', 'Situação']];
+    V.todos.forEach(i => L.push([i.cidade, i.nome, SEXO[i.sexo] || 'sem sexo', V.sit[i.id] === 'vaga' ? 'Com vaga' : V.sit[i.id] === 'espera' ? 'Espera' : 'Sem sexo']));
+    L.push([], ['Cidade', 'Com vaga', 'Devido', 'Pago', 'Falta']);
+    lista.forEach(c => { const d = devidoInsc(c, V), pg = pagoInsc(c); L.push([c.cidade, d / PRECO_INSC, d.toFixed(2).replace('.', ','), pg.toFixed(2).replace('.', ','), Math.max(0, d - pg).toFixed(2).replace('.', ',')]); });
+    const csv = '﻿' + L.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `inscricoes-crj-2027-${hoje()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  };
+}
+
+function textoResumoInsc(lista, V) {
+  const L = ['🛏️ *INSCRIÇÕES DO ALOJAMENTO · CRJ 2027*', '',
+    `👨 Homens: ${V.usados.M}/${VAGAS.M}${V.usados.M >= VAGAS.M ? ' (lotado)' : ` · restam ${VAGAS.M - V.usados.M}`}`,
+    `👩 Mulheres: ${V.usados.F}/${VAGAS.F}${V.usados.F >= VAGAS.F ? ' (lotado)' : ` · restam ${VAGAS.F - V.usados.F}`}`];
+  if (V.espera.length) L.push(`⏳ Lista de espera: ${V.espera.length}`);
+  L.push('', '*Por cidade*');
+  lista.filter(c => (c.inscritos || []).length).forEach(c => { const st = statusInsc(c, V), d = devidoInsc(c, V);
+    L.push(`${st === 'ok' ? '✅' : st === 'meio' ? '🟡' : '⏳'} ${c.cidade}: ${d / PRECO_INSC} com vaga · ${reais(pagoInsc(c))} de ${reais(d)}`); });
+  const prev = (V.usados.M + V.usados.F) * PRECO_INSC, rec = soma(lista, pagoInsc);
+  L.push('', `💰 Recebido: ${reais(rec)} de ${reais(prev)}`, `⏳ Falta: ${reais(Math.max(0, prev - rec))}`);
+  return L.join('\n');
+}
+
+function renderCidadeInsc() {
+  const c = cidades[aberta];
+  if (!c) { fechar(); return; }
+  const u = U(aberta), V = vagas();
+  const ins = (c.inscritos || []).slice().sort((a, b) => (a.t || 0) - (b.t || 0));
+  const d = devidoInsc(c, V), pg = pagoInsc(c), st = statusInsc(c, V);
+  const posEspera = id => V.espera.findIndex(i => i.id === id) + 1;
+  const pv = u.iPrev;
+  $('#sheet').innerHTML = `
+    <div class="topo"><button id="voltar">← Voltar</button><h2>${esc(c.cidade)}</h2><span class="tag-modo">Inscrições</span></div>
+    <div class="wrap">
+      <div class="resumo-cid">
+        <div class="card"><p class="lbl">Inscritos</p><p class="big">${ins.length}</p><small class="dica">${ins.filter(i => i.sexo === 'M').length} homens · ${ins.filter(i => i.sexo === 'F').length} mulheres</small></div>
+        <div class="card"><p class="lbl">Devido</p><p class="big">${reais(d)}</p><small class="dica">${d / PRECO_INSC} com vaga × ${reais(PRECO_INSC)}</small></div>
+        <div class="card"><p class="lbl">Pago <span class="st st-${st}">${ROT[st]}</span></p><p class="big" style="color:var(--ok)">${reais(pg)}</p></div>
+        <div class="card"><p class="lbl">Falta</p><p class="big" style="color:${d - pg > 0 ? 'var(--nao)' : 'var(--ok)'}">${reais(Math.max(0, d - pg))}</p></div>
+      </div>
+      <p class="dica">Vagas no geral: homens ${V.usados.M}/${VAGAS.M} · mulheres ${V.usados.F}/${VAGAS.F}. Quem está na espera não é cobrado.</p>
+
+      <label class="l" for="contato">Responsável na cidade / telefone</label>
+      <input class="c" id="contato" value="${esc(c.contato)}" placeholder="Ex.: Ana · (84) 9 9999-9999">
+
+      <h3>Adicionar inscritos</h3>
+      <div class="abas" id="iAbas">
+        <button data-a="colar" aria-pressed="${u.iAba !== 'pessoa'}">Colar lista</button>
+        <button data-a="pessoa" aria-pressed="${u.iAba === 'pessoa'}">Uma pessoa</button>
+      </div>
+      <div class="painel">${u.iAba === 'pessoa' ? `
+        <div class="form-p">
+          <div class="full"><label class="l">Nome</label><input class="c" id="iNome" placeholder="Nome completo"></div>
+          <div class="full"><div class="abas" id="iSexo">${['M', 'F'].map(k => `<button data-s="${k}" aria-pressed="${(u.iSexo || 'M') === k}">${SEXO[k]}</button>`).join('')}</div></div>
+          <button class="btn pri full" id="iAdd">+ Inscrever</button>
+        </div>` : `
+        <textarea class="c" id="iTexto" placeholder="Cole a lista do jeito que a cidade mandou. Exemplos:
+Homens:
+1. João Pedro
+2. Lucas
+Mulheres:
+Maria (F)
+Ana Clara - F">${esc(u.iTexto || '')}</textarea>
+        <label class="check"><input type="checkbox" id="iSubst" ${u.iSubst ? 'checked' : ''}> Lista nova e completa: trocar os inscritos dessa cidade por estes (quem já estava mantém a ordem de chegada)</label>
+        <div class="acoes"><button class="btn pri" id="iLer">Ler lista</button>${pv ? '<button class="btn" id="iLimpar">Limpar</button>' : ''}</div>
+        ${pv ? `<div class="prev">
+          <p class="dica"><b>${pv.itens.length} nomes</b> encontrados. Confira o sexo de cada um:</p>
+          ${pv.itens.map((i, k) => `<div class="it it2${i.sexo === '?' ? ' ruim' : ''}" data-i="${k}">
+            <input data-f="nome" value="${esc(i.nome)}">
+            <select data-f="sexo" class="${i.sexo === '?' ? 'vazio-sel' : ''}"><option value="M"${i.sexo === 'M' ? ' selected' : ''}>Homem</option><option value="F"${i.sexo === 'F' ? ' selected' : ''}>Mulher</option><option value="?"${i.sexo === '?' ? ' selected' : ''}>?</option></select>
+            <button class="x" data-rm="${k}" aria-label="Tirar">✕</button></div>`).join('')}
+          ${pv.ign.length ? `<div class="ign"><b>Linhas que não entendi (não entram):</b><ul>${pv.ign.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
+          <div class="acoes"><button class="btn ouro" id="iOk" ${pv.itens.length ? '' : 'disabled'}>Inscrever ${pv.itens.length} em ${esc(c.cidade)}</button></div>
+        </div>` : '<p class="dica">Títulos como "Homens:" e "Mulheres:" ou marcas como (M) e (F) já definem o sexo. Você confere antes de salvar.</p>'}`}
+      </div>
+
+      <h3>Inscritos (${ins.length})</h3>
+      <div class="painel pessoas">
+        ${ins.map(i => { const sit = V.sit[i.id];
+          return `<div class="p"><div class="nm"><b>${esc(i.nome)}</b><span>${SEXO[i.sexo] || '<b style="color:var(--nao)">sem sexo</b>'}${sit === 'espera' ? ` · <b style="color:var(--nao)">espera nº ${posEspera(i.id)}</b>` : sit === 'vaga' ? ' · com vaga' : ''}</span></div>
+            <button data-sx="${i.id}" aria-label="Trocar sexo" title="Trocar sexo">⇄</button><button data-di="${i.id}" aria-label="Apagar">✕</button></div>`; }).join('') || '<p class="vazio" style="padding:10px">Ninguém inscrito ainda.</p>'}
+      </div>
+
+      <h3>Pagamentos das inscrições</h3>
+      <div class="painel pag">
+        ${(c.pagInsc || []).slice().sort((a, b) => (a.data || '').localeCompare(b.data || '')).map(p => `
+          <div class="pg"><b>${reais(p.valor)}</b><span>${dataBR(p.data)}${p.obs ? ' · ' + esc(p.obs) : ''}</span><button data-dpi="${p.id}" aria-label="Apagar pagamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nenhum pagamento lançado.</p>'}
+        <div class="form-pg" style="margin-top:10px">
+          <div><label class="l" for="piValor">Valor (R$)</label><input class="c" id="piValor" inputmode="decimal" placeholder="0,00"></div>
+          <div><label class="l" for="piData">Data</label><input class="c" id="piData" type="date" value="${hoje()}"></div>
+          <div class="full"><label class="l" for="piObs">Observação</label><input class="c" id="piObs" placeholder="Ex.: pix do líder"></div>
+          <button class="btn ouro full" id="piAdd">+ Lançar pagamento</button>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button class="btn pri" id="iCobrar">Copiar mensagem p/ a cidade</button>
+      </div>
+    </div>`;
+
+  const S = $('#sheet');
+  $('#voltar').onclick = () => history.back();
+  $('#contato').onchange = e => salvar(aberta, { contato: e.target.value.trim() });
+  S.querySelectorAll('#iAbas button').forEach(b => b.onclick = () => { u.iAba = b.dataset.a; renderCidade(); });
+  if (u.iAba === 'pessoa') {
+    S.querySelectorAll('#iSexo button').forEach(b => b.onclick = () => { u.iSexo = b.dataset.s; S.querySelectorAll('#iSexo button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('#iAdd').onclick = () => {
+      const nome = $('#iNome').value.trim();
+      if (!nome) { $('#iNome').focus(); toast('Coloque o nome.'); return; }
+      salvar(aberta, { inscritos: [...(c.inscritos || []), { id: uid(), nome, sexo: u.iSexo || 'M', t: Date.now() }] }, `${nome} inscrito(a).`);
+    };
+  } else {
+    $('#iTexto').oninput = e => { u.iTexto = e.target.value; };
+    $('#iSubst').onchange = e => { u.iSubst = e.target.checked; };
+    $('#iLer').onclick = () => { if (!(u.iTexto || '').trim()) { toast('Cole a lista primeiro.'); return; } u.iPrev = lerNomes(u.iTexto); renderCidade(); };
+    if ($('#iLimpar')) $('#iLimpar').onclick = () => { u.iPrev = null; u.iTexto = ''; renderCidade(); };
+    S.querySelectorAll('.prev .it2').forEach(row => {
+      const it = u.iPrev.itens[+row.dataset.i];
+      row.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => { it[inp.dataset.f] = inp.value; renderCidade(); });
+    });
+    S.querySelectorAll('.prev [data-rm]').forEach(b => b.onclick = () => { u.iPrev.itens.splice(+b.dataset.rm, 1); renderCidade(); });
+    if ($('#iOk')) $('#iOk').onclick = () => {
+      const novos = u.iPrev.itens.filter(i => i.nome.trim());
+      if (novos.some(i => i.sexo === '?') && !confirm('Tem gente sem sexo definido. Essas pessoas não ocupam vaga até você definir. Continuar?')) return;
+      const antigos = c.inscritos || [], agora = Date.now();
+      let lista;
+      if (u.iSubst) lista = novos.map((i, k) => { const ja = antigos.find(a => sem(a.nome) === sem(i.nome)); return ja ? { ...ja, sexo: i.sexo } : { id: uid(), nome: i.nome.trim(), sexo: i.sexo, t: agora + k }; });
+      else lista = [...antigos, ...novos.map((i, k) => ({ id: uid(), nome: i.nome.trim(), sexo: i.sexo, t: agora + k }))];
+      const n = novos.length; u.iPrev = null; u.iTexto = ''; u.iSubst = false;
+      salvar(aberta, { inscritos: lista }, `${n} inscrito(s) em ${c.cidade}.`);
+    };
+  }
+  S.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => {
+    salvar(aberta, { inscritos: c.inscritos.map(i => i.id === b.dataset.sx ? { ...i, sexo: i.sexo === 'M' ? 'F' : 'M' } : i) });
+  });
+  S.querySelectorAll('[data-di]').forEach(b => b.onclick = () => {
+    const i = c.inscritos.find(x => x.id === b.dataset.di);
+    if (!confirm(`Tirar ${i.nome} das inscrições? A vaga passa para o próximo da espera.`)) return;
+    salvar(aberta, { inscritos: c.inscritos.filter(x => x.id !== i.id) }, 'Inscrição removida.');
+  });
+  $('#piAdd').onclick = () => {
+    const valor = parseFloat($('#piValor').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    if (!(valor > 0)) { $('#piValor').focus(); toast('Digite o valor.'); return; }
+    salvar(aberta, { pagInsc: [...(c.pagInsc || []), { id: uid(), valor: Math.round(valor * 100) / 100, data: $('#piData').value || hoje(), obs: $('#piObs').value.trim() }] }, `${reais(valor)} lançado.`);
+  };
+  S.querySelectorAll('[data-dpi]').forEach(b => b.onclick = () => {
+    const p = c.pagInsc.find(x => x.id === b.dataset.dpi);
+    if (!confirm(`Apagar o pagamento de ${reais(p.valor)} (${dataBR(p.data)})?`)) return;
+    salvar(aberta, { pagInsc: c.pagInsc.filter(x => x.id !== p.id) }, 'Pagamento apagado.');
+  });
+  $('#iCobrar').onclick = () => {
+    const L = [`🛏️ *Inscrições do alojamento · CRJ 2027 · ${c.cidade}*`, ''];
+    ins.forEach((i, k) => { const sit = V.sit[i.id]; L.push(`${k + 1}. ${i.nome} (${i.sexo === 'M' ? 'H' : i.sexo === 'F' ? 'M' : '?'})${sit === 'espera' ? ' · lista de espera' : ''}`); });
+    L.push('', `💰 Valor: ${reais(d)} (${d / PRECO_INSC} × ${reais(PRECO_INSC)})`, `✅ Recebido: ${reais(pg)}`);
+    L.push(d - pg > 0 ? `⏳ Falta: ${reais(d - pg)}` : '🙌 Tudo quitado. Obrigado!');
+    copiar(L.join('\n'));
+  };
+}
+
+/* =================== EVENTO: camisas extras e caixa =================== */
+// Documento separado na mesma coleção: não é cidade
+const EV = '_evento';
+let evento = { extras: {}, lanc: [] };
+const VENDA_EXTRA = 'Venda de camisa extra';
+const CAT = {
+  entrada: [VENDA_EXTRA, 'Venda no evento', 'Doação recebida', 'Outra entrada'],
+  saida: ['Oferta a cantor/banda', 'Oferta a pregador', 'Despesa do evento', 'Outra saída'],
+};
+const itensExtras = () => Object.entries(evento.extras || {}).filter(([, q]) => q > 0)
+  .map(([k, q]) => { const [mod, cor, tam] = k.split('|'); return { nome: '', mod, cor, tam, qtd: q, extra: true }; });
+const totLanc = tipo => soma((evento.lanc || []).filter(l => l.tipo === tipo), l => +l.valor || 0);
+const vendidasExtra = () => soma((evento.lanc || []).filter(l => l.cat === VENDA_EXTRA), l => +l.qtd || 0);
+
+function salvarEvento(dados, msg) {
+  evento = { ...evento, ...dados };
+  const doc = { ...evento, atualizado: firebase.firestore.FieldValue.serverTimestamp() };
+  COL.doc(EV).set(doc).then(() => msg && toast(msg)).catch(e => toast('Não salvou: ' + e.message, 4000));
+  render();
+}
+
+function cartaoEvento() {
+  const nEx = soma(itensExtras(), i => i.qtd), ent = totLanc('entrada'), sai = totLanc('saida');
+  return `<h2>Evento <small>extras, vendas e ofertas</small></h2>
+    <div class="cidades"><button class="cid" id="abrirEvento">
+      <div><b>Extras e caixa do evento</b><div class="sub">${nEx ? `${nEx} camisas extras · ${vendidasExtra()} vendidas` : 'Nenhuma camisa extra ainda'} · entrou ${reais(ent)} · saiu ${reais(sai)}</div></div>
+      <div class="n">${nEx}<small>EXTRAS</small></div></button></div>`;
+}
+
+function renderEvento() {
+  const u = U(EV);
+  u.tipo ||= 'entrada';
+  const ex = itensExtras(), nEx = soma(ex, i => i.qtd), vend = vendidasExtra();
+  const ent = totLanc('entrada'), sai = totLanc('saida');
+  const lanc = (evento.lanc || []).slice().sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+  const cats = CAT[u.tipo];
+  const cat = cats.includes(u.cat) ? u.cat : cats[0];
+  $('#sheet').innerHTML = `
+    <div class="topo"><button id="voltar">← Voltar</button><h2>Evento</h2><span class="tag-modo">Extras e caixa</span></div>
+    <div class="wrap">
+      <div class="resumo-cid">
+        <div class="card"><p class="lbl">Camisas extras</p><p class="big">${nEx}</p><small class="dica">${vend} vendidas${nEx ? ` · sobram ${Math.max(0, nEx - vend)}` : ''}</small></div>
+        <div class="card"><p class="lbl">Saldo do evento</p><p class="big" style="color:${ent - sai < 0 ? 'var(--nao)' : 'var(--ok)'}">${reais(ent - sai)}</p></div>
+        <div class="card"><p class="lbl">Entradas</p><p class="big" style="color:var(--ok)">${reais(ent)}</p></div>
+        <div class="card"><p class="lbl">Saídas</p><p class="big" style="color:var(--nao)">${reais(sai)}</p></div>
+      </div>
+
+      <h3>Camisas extras para vender no evento</h3>
+      <div class="painel">
+        <p class="dica" style="margin:0 0 8px">Entram no pedido da fábrica e no custo. Cada venda no evento se lança abaixo como "${VENDA_EXTRA}".</p>
+        <div class="abas" id="evMod" style="margin-bottom:8px">${MODELOS.map(m => `<button data-m="${m}" aria-pressed="${u.modGrade === m}">${m}</button>`).join('')}</div>
+        <table class="grade"><thead><tr><th></th>${CORES.map(k => `<th>${k.emo} ${k.id === 'azul' ? 'Azul' : 'Bege'}</th>`).join('')}</tr></thead><tbody>
+        ${TAMS_BASE.map(t => `<tr><td>${t}</td>${CORES.map(k => { const key = `${u.modGrade}|${k.id}|${t}`, v = (evento.extras || {})[key] || 0;
+          return `<td><span class="step"><button data-ek="${key}" data-d="-1" aria-label="menos">−</button><b class="${v ? '' : 'z'}">${v}</b><button data-ek="${key}" data-d="1" aria-label="mais">+</button></span></td>`; }).join('')}</tr>`).join('')}
+        </tbody></table>
+      </div>
+
+      <h3>Entradas e saídas</h3>
+      <div class="painel pag">
+        ${lanc.map(l => `<div class="pg"><b style="color:${l.tipo === 'saida' ? 'var(--nao)' : 'var(--ok)'}">${l.tipo === 'saida' ? '−' : '+'} ${reais(l.valor)}</b>
+          <span><b style="font:inherit;font-weight:700;color:var(--pet)">${esc(l.cat)}${l.qtd ? ` · ${l.qtd} un.` : ''}</b><br>${dataBR(l.data)}${l.obs ? ' · ' + esc(l.obs) : ''}</span>
+          <button data-dl="${l.id}" aria-label="Apagar lançamento">✕</button></div>`).join('') || '<p class="vazio" style="padding:8px">Nada lançado ainda.</p>'}
+        <div class="abas" id="evTipo" style="margin-top:12px">
+          <button data-t="entrada" aria-pressed="${u.tipo === 'entrada'}">+ Entrada</button>
+          <button data-t="saida" aria-pressed="${u.tipo === 'saida'}">− Saída</button>
+        </div>
+        <div class="form-pg" style="margin-top:8px">
+          <div class="full"><label class="l" for="evCat">Tipo</label><select class="c" id="evCat">${cats.map(k => `<option${k === cat ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+          ${cat === VENDA_EXTRA ? `<div><label class="l" for="evQtd">Camisas</label><input class="c" id="evQtd" type="number" min="1" value="1" inputmode="numeric"></div>` : ''}
+          <div${cat === VENDA_EXTRA ? '' : ' class="full"'}><label class="l" for="evValor">Valor (R$)</label><input class="c" id="evValor" inputmode="decimal" placeholder="0,00" value="${cat === VENDA_EXTRA ? String(PRECO) : ''}"></div>
+          <div><label class="l" for="evData">Data</label><input class="c" id="evData" type="date" value="${hoje()}"></div>
+          <div><label class="l" for="evObs">${u.tipo === 'saida' ? 'Para quem' : 'Observação'}</label><input class="c" id="evObs" placeholder="${u.tipo === 'saida' ? 'Ex.: nome do cantor' : 'Ex.: pix, dinheiro'}"></div>
+          <button class="btn ${u.tipo === 'saida' ? 'pri' : 'ouro'} full" id="evAdd">${u.tipo === 'saida' ? '− Lançar saída' : '+ Lançar entrada'}</button>
+        </div>
+      </div>
+
+      <div class="acoes"><button class="btn pri" id="evCopiar">Copiar resumo do evento</button></div>
+    </div>`;
+
+  const S = $('#sheet');
+  $('#voltar').onclick = () => history.back();
+  S.querySelectorAll('#evMod button').forEach(b => b.onclick = () => { u.modGrade = b.dataset.m; renderCidade(); });
+  S.querySelectorAll('[data-ek]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ek, ext = { ...(evento.extras || {}) };
+    ext[k] = Math.max(0, (ext[k] || 0) + +b.dataset.d);
+    if (!ext[k]) delete ext[k];
+    salvarEvento({ extras: ext });
+  });
+  S.querySelectorAll('#evTipo button').forEach(b => b.onclick = () => { u.tipo = b.dataset.t; u.cat = null; renderCidade(); });
+  $('#evCat').onchange = e => { u.cat = e.target.value; renderCidade(); };
+  if ($('#evQtd')) $('#evQtd').oninput = e => { $('#evValor').value = String(Math.max(1, parseInt(e.target.value) || 1) * PRECO); };
+  $('#evAdd').onclick = () => {
+    const valor = parseFloat($('#evValor').value.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    if (!(valor > 0)) { $('#evValor').focus(); toast('Digite o valor.'); return; }
+    const l = { id: uid(), tipo: u.tipo, cat, valor: Math.round(valor * 100) / 100, data: $('#evData').value || hoje(), obs: $('#evObs').value.trim() };
+    if (cat === VENDA_EXTRA) l.qtd = Math.max(1, parseInt($('#evQtd').value) || 1);
+    salvarEvento({ lanc: [...(evento.lanc || []), l] }, `${u.tipo === 'saida' ? 'Saída' : 'Entrada'} de ${reais(valor)} lançada.`);
+  };
+  S.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
+    const l = evento.lanc.find(x => x.id === b.dataset.dl);
+    if (!confirm(`Apagar "${l.cat}" de ${reais(l.valor)} (${dataBR(l.data)})?`)) return;
+    salvarEvento({ lanc: evento.lanc.filter(x => x.id !== l.id) }, 'Lançamento apagado.');
+  });
+  $('#evCopiar').onclick = () => copiar(textoEvento());
+}
+
+function textoEvento() {
+  const ex = itensExtras(), nEx = soma(ex, i => i.qtd), ent = totLanc('entrada'), sai = totLanc('saida');
+  const L = ['🎪 *EVENTO · CRJ 2027*', ''];
+  if (nEx) L.push(`👕 Camisas extras: ${nEx} · vendidas ${vendidasExtra()} · sobram ${Math.max(0, nEx - vendidasExtra())}`, '');
+  ['entrada', 'saida'].forEach(t => {
+    const l = (evento.lanc || []).filter(x => x.tipo === t);
+    if (!l.length) return;
+    L.push(t === 'entrada' ? '*Entradas*' : '*Saídas*');
+    CAT[t].forEach(k => { const v = soma(l.filter(x => x.cat === k), x => +x.valor || 0); if (v) L.push(`${t === 'entrada' ? '➕' : '➖'} ${k}: ${reais(v)}`); });
+    L.push('');
+  });
+  L.push(`💰 Entradas: ${reais(ent)}`, `💸 Saídas: ${reais(sai)}`, `📊 Saldo do evento: ${reais(ent - sai)}`);
+  return L.join('\n');
+}
+
 /* =================== SINCRONIZAÇÃO =================== */
 function render() {
   renderHome();
@@ -768,8 +1183,12 @@ function render() {
 const sync = (cls, txt) => { $('#sync').className = 'sync ' + cls; $('#sync span').textContent = txt; };
 COL.onSnapshot(snap => {
   const novo = {};
-  snap.forEach(d => { novo[d.id] = { id: d.id, pessoas: [], avulsas: {}, pagamentos: [], ...d.data() }; });
-  cidades = novo;
+  let ev = { extras: {}, lanc: [] };
+  snap.forEach(d => {
+    if (d.id === EV) { ev = { extras: {}, lanc: [], ...d.data() }; delete ev.atualizado; return; }
+    novo[d.id] = { id: d.id, pessoas: [], avulsas: {}, pagamentos: [], inscritos: [], pagInsc: [], ...d.data() };
+  });
+  cidades = novo; evento = ev;
   sync(snap.metadata.fromCache ? '' : 'on', snap.metadata.hasPendingWrites ? 'salvando' : snap.metadata.fromCache ? 'offline' : 'salvo');
   render();
 }, e => { sync('off', 'sem acesso'); $('#home').innerHTML = `<p class="vazio">Não consegui abrir os dados (${esc(e.message)}).<br>As regras do Firestore precisam liberar a coleção crj-tesouraria.</p>`; });
