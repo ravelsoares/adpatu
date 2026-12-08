@@ -110,5 +110,48 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['emails'])
         && request.resource.data.emails is list;
     }
+  
+
+    // ============================================================
+    //  GESTÃO CRJ 2027 (crj-gestao/, sistema do Felipe) · só contas Google liberadas
+    //  crj27-config/membros = { admins: [e-mails], tesoureiros: [e-mails] }
+    //  O primeiro login (documento ainda inexistente) vira administrador.
+    // ============================================================
+    function crj27Membros() { return get(/databases/$(database)/documents/crj27-config/membros).data; }
+    function crj27Existe() { return exists(/databases/$(database)/documents/crj27-config/membros); }
+    function crj27Admin() {
+      return request.auth != null && crj27Existe() && request.auth.token.email in crj27Membros().admins;
+    }
+    function crj27Membro() {
+      return request.auth != null && crj27Existe()
+        && (request.auth.token.email in crj27Membros().admins || request.auth.token.email in crj27Membros().tesoureiros);
+    }
+    match /crj27-config/membros {
+      allow read: if request.auth != null && (!crj27Existe() || crj27Membro());
+      allow create: if request.auth != null && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['admins', 'tesoureiros'])
+        && request.resource.data.admins == [request.auth.token.email]
+        && request.resource.data.tesoureiros == [];
+      allow update: if crj27Admin()
+        && request.resource.data.keys().hasOnly(['admins', 'tesoureiros'])
+        && request.resource.data.admins is list && request.resource.data.tesoureiros is list
+        && request.auth.token.email in request.resource.data.admins;   // admin não se tranca para fora
+    }
+    match /crj27-config/ajustes {
+      allow read: if crj27Membro();
+      allow write: if crj27Admin();
+    }
+    match /crj27-cidades/{id} {
+      allow read, create, update: if crj27Membro();
+      allow delete: if crj27Admin();
+    }
+    match /crj27-registros/{id} {
+      allow read, create, update: if crj27Membro();
+      allow delete: if crj27Admin();
+    }
+    match /crj27-movimentos/{id} {                // tesoureiro lança, só admin corrige ou apaga
+      allow read, create: if crj27Membro();
+      allow update, delete: if crj27Admin();
+    }
   }
 }
