@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <style>
 :root{
   --dourado:#CAAB5B; --dourado-esc:#9A7B2E; --preto:#0a0a0a; --tinta:#161616; --cinza:#6b6b6b; --linha:#d6d6d6;
@@ -229,6 +231,53 @@ body{background:#2a2a2a;color:var(--tinta);font-family:Inter,system-ui,sans-seri
    Tudo fica no navegador (localStorage); nada vai para o servidor.
    ========================================================= */
 const $ = s=>document.querySelector(s);
+
+/* ---------- registro de uso: a DJAD vê quem imprimiu e de onde (enem-admin) ---------- */
+let db = null;
+try{
+  firebase.initializeApp({
+    apiKey: "AIzaSyCjQ4sgU_EmRi-RTrzchIS60bumYC-M9QQ",
+    authDomain: "umadcamp-patu.firebaseapp.com",
+    projectId: "umadcamp-patu",
+    storageBucket: "umadcamp-patu.firebasestorage.app",
+    messagingSenderId: "1043102355965",
+    appId: "1:1043102355965:web:734bcffb30d37a7d2b8994"
+  });
+  db = firebase.firestore();
+}catch(e){ console.warn("sem registro de uso", e); }
+
+function miniLogo(src){
+  return new Promise(ok=>{
+    if(!src) return ok("");
+    const img = new Image();
+    img.onload = ()=>{
+      const k = Math.min(1, 160/Math.max(img.width,img.height)), cv = document.createElement("canvas");
+      cv.width = Math.max(1,Math.round(img.width*k)); cv.height = Math.max(1,Math.round(img.height*k));
+      const g = cv.getContext("2d"); g.fillStyle = S.topo==="claro" ? "#fff" : "#0a0a0a"; g.fillRect(0,0,cv.width,cv.height);
+      g.drawImage(img,0,0,cv.width,cv.height);
+      const d = cv.toDataURL("image/jpeg",.7); ok(d.length<=40000 ? d : "");
+    };
+    img.onerror = ()=>ok("");
+    img.src = src;
+  });
+}
+function registrar(acao){
+  if(!S.cidade.trim()){
+    const c = prompt("De qual cidade é esta aplicação da prova? (ex.: Patu-RN)");
+    if(c && c.trim()){ S.cidade = c.trim().slice(0,120); salvar(); }
+  }
+  if(!db) return;
+  const t = k=>String(S[k]||"").trim().slice(0,120);
+  miniLogo(S.logo).then(logoMini=>db.collection("enem-kit-usos").add({
+    acao, aba: acao==="imprimir" ? atual : "",
+    cidade:t("cidade"), evento:t("evento"), org:t("org"), data:t("data"), local:t("local"),
+    duracao:t("duracao"), saida:t("saida"), participantes:t("participantes"),
+    codigo:S.codigo, ncad:S.ncad, topo:S.topo, acento:S.acento, credito:!!S.credito,
+    logo:!!S.logo, logoMini,
+    editadas:Object.keys(EDITS).map(Number).filter(n=>n>=0&&n<NQ).sort((a,b)=>a-b).slice(0,30),
+    criadoEm:firebase.firestore.FieldValue.serverTimestamp()
+  })).catch(e=>console.warn("registro de uso falhou", e));
+}
 const escH = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS = "enemKit";
 const CORES = CADERNOS.map(c=>({n:c.n, nome:c.nome, cor:c.cor, txt:c.txt}));
@@ -243,7 +292,7 @@ function seedDe(codigo, n){ // FNV-1a
   return h|0;
 }
 
-const PADRAO = {evento:"ENEM Bíblico 2026", org:"", data:"", local:"", duracao:"2 horas", saida:"30 minutos",
+const PADRAO = {evento:"ENEM Bíblico 2026", org:"", cidade:"", data:"", local:"", duracao:"2 horas", saida:"30 minutos",
   ncad:4, participantes:"", codigo:"", topo:"escuro", acento:"#CAAB5B", logo:"", credito:true};
 let S = {...PADRAO}, EDITS = {};
 try{
@@ -254,7 +303,7 @@ if(!S.codigo) S.codigo = novoCodigo();
 
 function limpaCfg(c){
   const o = {...PADRAO};
-  for(const k of ["evento","org","data","local","duracao","saida","participantes"]) if(typeof c[k]==="string") o[k]=c[k].slice(0,120);
+  for(const k of ["evento","org","cidade","data","local","duracao","saida","participantes"]) if(typeof c[k]==="string") o[k]=c[k].slice(0,120);
   if(typeof c.codigo==="string") o.codigo = c.codigo.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
   if([1,2,3,4].includes(+c.ncad)) o.ncad = +c.ncad;
   if(c.topo==="claro") o.topo = "claro";
@@ -473,8 +522,9 @@ function htmlPersonalizar(){
     <fieldset><legend>Evento</legend><div class="grade">
       ${i("evento","Nome do evento","ENEM Bíblico 2026")}
       ${i("org","Quem organiza","ex.: DJAD · AD Patu","Aparece na capa, ao lado do nome do evento.")}
-      ${i("data","Data e horário","ex.: Domingo, 14/03 · 15h")}
+      ${i("cidade","Cidade","ex.: Patu-RN","Cidade onde a prova vai ser aplicada.")}
       ${i("local","Local","ex.: Templo Sede, Patu-RN")}
+      ${i("data","Data e horário","ex.: Domingo, 14/03 · 15h")}
       ${i("duracao","Tempo de prova","2 horas")}
       ${i("saida","Tempo mínimo para sair","30 minutos","Deixe em branco se não houver.")}
     </div></fieldset>
@@ -515,6 +565,7 @@ function htmlPersonalizar(){
     </fieldset>
 
     <p class="intro" style="margin:0"><b>Próximo passo:</b> confira as questões na aba <b>Questões</b> (dá para ajustar o texto) e depois imprima cada caderno, o cartão-resposta, o gabarito e o guia — ou use <b>Imprimir tudo</b> e escolha “Salvar como PDF” para mandar para a gráfica.</p>
+    <p class="aviso">Ao imprimir ou baixar a configuração, a cidade, os dados do evento e uma miniatura da logo são enviados à DJAD Patu, para sabermos onde a prova está sendo aplicada. As questões editadas não são enviadas, só quais foram mudadas.</p>
   </div>`;
 }
 
@@ -587,14 +638,15 @@ document.addEventListener("click", e=>{
   const ab = e.target.closest("#abas button"); if(ab) return trocaAba(ab.dataset.v);
   const b = e.target.closest("[data-acao]"); if(!b) return;
   const a = b.dataset.acao;
-  if(a==="imprimir") return window.print();
-  if(a==="tudo"){ tudo = true; render(); setTimeout(()=>window.print(), 400); return; }
+  if(a==="imprimir"){ registrar("imprimir"); return window.print(); }
+  if(a==="tudo"){ registrar("tudo"); tudo = true; render(); setTimeout(()=>window.print(), 400); return; }
   if(a==="novoCodigo"){ if(!confirm("Gerar outro código muda a ordem de todas as questões e o gabarito. Se você já imprimiu, não troque. Continuar?")) return; S.codigo = novoCodigo(); }
   if(a==="digitarCodigo"){ const c = (prompt("Digite o código da prova (letras e números):", S.codigo)||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12); if(!c) return; S.codigo = c; }
   if(a==="tiraLogo") S.logo = "";
   if(a==="corPadrao") S.acento = PADRAO.acento;
   if(a==="restaurar"){ delete EDITS[b.dataset.i]; }
   if(a==="exportar"){
+    registrar("config");
     const blob = new Blob([JSON.stringify({tipo:"enem-biblico-kit", v:1, cfg:S, edits:EDITS}, null, 1)], {type:"application/json"});
     const l = document.createElement("a"); l.href = URL.createObjectURL(blob);
     l.download = `enem-biblico-${S.codigo}.json`; l.click(); setTimeout(()=>URL.revokeObjectURL(l.href), 2000); return;

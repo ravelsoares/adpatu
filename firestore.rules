@@ -95,6 +95,28 @@ service cloud.firestore {
         && request.resource.data.acertos is int && request.resource.data.acertos >= 0 && request.resource.data.acertos <= 30
         && request.resource.data.corrigidoEm == request.time;
     }
+    // kit do líder (enem-kit.html): registro de quem imprimiu, de qual cidade e com qual configuração
+    function kitTxt(d, k) { return d[k] is string && d[k].size() <= 120; }
+    match /enem-kit-usos/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['acao', 'aba', 'cidade', 'evento', 'org', 'data', 'local',
+            'duracao', 'saida', 'participantes', 'codigo', 'ncad', 'topo', 'acento', 'credito', 'logo', 'logoMini', 'editadas', 'criadoEm'])
+        && request.resource.data.acao in ['imprimir', 'tudo', 'config']
+        && kitTxt(request.resource.data, 'aba') && kitTxt(request.resource.data, 'cidade')
+        && kitTxt(request.resource.data, 'evento') && kitTxt(request.resource.data, 'org')
+        && kitTxt(request.resource.data, 'data') && kitTxt(request.resource.data, 'local')
+        && kitTxt(request.resource.data, 'duracao') && kitTxt(request.resource.data, 'saida')
+        && kitTxt(request.resource.data, 'participantes')
+        && request.resource.data.codigo is string && request.resource.data.codigo.size() <= 12
+        && request.resource.data.ncad in [1, 2, 3, 4]
+        && request.resource.data.topo in ['escuro', 'claro']
+        && request.resource.data.acento is string && request.resource.data.acento.size() <= 7
+        && request.resource.data.credito is bool && request.resource.data.logo is bool
+        && request.resource.data.logoMini is string && request.resource.data.logoMini.size() <= 40000
+        && request.resource.data.editadas is list && request.resource.data.editadas.size() <= 30
+        && request.resource.data.criadoEm == request.time;
+      allow read, delete: if enemAdmin();
+    }
+
     match /config-enem/publico {
       allow read: if true;
       allow write: if enemAdmin();

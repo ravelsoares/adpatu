@@ -128,6 +128,25 @@ td a { color: var(--gold); text-decoration: none; }
     </section>
 
     <section class="card">
+      <h2>Kit do líder · outras cidades</h2>
+      <p class="muted" style="margin:0 0 12px">Quem imprimiu a prova ou baixou a configuração em <a href="enem-biblico" target="_blank" style="color:var(--gold)">adpatu.com.br/enem-biblico</a>. Cada linha é uma prova (um código); toque para ver os detalhes.</p>
+      <div class="kpis" style="margin-bottom:12px">
+        <div class="kpi hl"><b id="kKitCid">0</b><span>cidades</span></div>
+        <div class="kpi"><b id="kKitProv">0</b><span>provas (códigos)</span></div>
+        <div class="kpi"><b id="kKitPart">0</b><span>participantes previstos</span></div>
+      </div>
+      <div class="toolbar"><button class="btn" id="btnKitCsv">Baixar planilha (CSV)</button></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Último uso</th><th>Cidade</th><th>Organização</th><th>Evento</th><th>Data e local</th><th>Cad.</th><th>Part.</th><th>Impressões</th></tr></thead>
+          <tbody id="kitLista"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="kitVazio">Ninguém imprimiu pelo kit ainda.</p>
+      <div id="kitDet"></div>
+    </section>
+
+    <section class="card">
       <h2>Administradores</h2>
       <div class="chips" id="admins"></div>
       <div class="toolbar">
@@ -172,6 +191,7 @@ $('#btnSair').onclick = () => auth.signOut();
 
 auth.onAuthStateChanged(async u => {
   if (unsub) { unsub(); unsub = null; }
+  if (unsubKit) { unsubKit(); unsubKit = null; }
   $('#btnSair').hidden = !u;
   if (!u) return show('#vLogin');
   try {
@@ -183,12 +203,78 @@ auth.onAuthStateChanged(async u => {
     renderAdmins();
     loadConfig();
     listen();
+    listenKit();
   } catch (e) { console.error(e); toast('Erro ao verificar acesso: ' + e.message); }
 });
 
 $('#btnClaim').onclick = async () => {
   try { await ADM.set({ emails: [auth.currentUser.email] }); location.reload(); }
   catch (e) { console.error(e); toast('Não foi possível (alguém pode ter virado admin antes).'); }
+};
+
+/* ---------- kit do líder: registros de enem-kit-usos, agrupados por código da prova ---------- */
+let KIT = [], unsubKit = null;
+function listenKit() {
+  if (unsubKit) unsubKit();
+  unsubKit = db.collection('enem-kit-usos').onSnapshot(snap => {
+    const grupos = {};
+    snap.docs.map(d => ({ id: d.id, ...d.data() })).forEach(r => {
+      const g = grupos[r.codigo] = grupos[r.codigo] || { codigo: r.codigo, usos: [] };
+      g.usos.push(r);
+    });
+    KIT = Object.values(grupos).map(g => {
+      g.usos.sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0));
+      return { ...g, ult: g.usos[0], prim: g.usos[g.usos.length - 1] };
+    }).sort((a, b) => (b.ult.criadoEm?.toMillis?.() || 0) - (a.ult.criadoEm?.toMillis?.() || 0));
+    renderKit();
+  }, e => { console.error(e); $('#kitVazio').textContent = 'Sem permissão para ler os registros do kit.'; });
+}
+const ACAO = { imprimir: 'imprimiu uma aba', tudo: 'imprimiu tudo', config: 'baixou a configuração' };
+const ABA = { cad1: 'caderno Azul', cad2: 'caderno Amarelo', cad3: 'caderno Rosa', cad4: 'caderno Branco', cartao: 'cartão-resposta', gab: 'gabarito', guia: 'guia do aplicador' };
+const normCid = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+function renderKit() {
+  $('#kitVazio').hidden = KIT.length > 0;
+  $('#kKitProv').textContent = KIT.length;
+  $('#kKitCid').textContent = new Set(KIT.map(g => normCid(g.ult.cidade)).filter(Boolean)).size;
+  $('#kKitPart').textContent = KIT.reduce((s, g) => s + (parseInt(g.ult.participantes, 10) || 0), 0);
+  $('#kitLista').innerHTML = KIT.map((g, i) => {
+    const u = g.ult, imp = g.usos.filter(x => x.acao !== 'config').length;
+    return `<tr data-kit="${i}" style="cursor:pointer">
+      <td>${fmtDt(u.criadoEm)}</td>
+      <td><b>${esc(u.cidade) || '<span class="muted">não informou</span>'}</b></td>
+      <td>${u.logoMini ? `<img src="${esc(u.logoMini)}" alt="" style="height:22px;vertical-align:middle;margin-right:6px">` : ''}${esc(u.org)}</td>
+      <td>${esc(u.evento)}</td>
+      <td>${esc([u.data, u.local].filter(Boolean).join(' · '))}</td>
+      <td>${u.ncad}</td><td>${esc(u.participantes)}</td><td>${imp}</td></tr>`;
+  }).join('');
+}
+$('#kitLista').onclick = e => {
+  const tr = e.target.closest('tr[data-kit]'); if (!tr) return;
+  const g = KIT[+tr.dataset.kit], u = g.ult;
+  const linha = (k, v) => v ? `<div style="display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)"><span class="muted" style="min-width:150px">${k}</span><span>${v}</span></div>` : '';
+  $('#kitDet').innerHTML = `<div class="card" style="margin:14px 0 0;background:#121110">
+    <h2>${esc(u.cidade || 'Cidade não informada')} · código ${esc(g.codigo)}</h2>
+    ${u.logoMini ? `<img src="${esc(u.logoMini)}" alt="" style="max-height:70px;margin-bottom:8px">` : ''}
+    ${linha('Organização', esc(u.org))}${linha('Evento', esc(u.evento))}${linha('Data', esc(u.data))}${linha('Local', esc(u.local))}
+    ${linha('Tempo de prova', esc(u.duracao) + (u.saida ? ` · sai depois de ${esc(u.saida)}` : ''))}
+    ${linha('Cadernos', ['Azul', 'Amarelo', 'Rosa', 'Branco'].slice(0, u.ncad).join(', '))}
+    ${linha('Participantes previstos', esc(u.participantes))}
+    ${linha('Visual', `topo ${u.topo === 'claro' ? 'branco' : 'preto'} · cor <span style="display:inline-block;width:12px;height:12px;background:${esc(u.acento)};vertical-align:middle"></span> ${esc(u.acento)} · ${u.logo ? 'com logo' : 'sem logo'} · crédito DJAD ${u.credito ? 'aparece' : 'retirado'}`)}
+    ${linha('Questões editadas', u.editadas?.length ? u.editadas.map(n => String(n + 1).padStart(2, '0')).join(', ') : 'nenhuma')}
+    ${linha('Primeiro uso', fmtDt(g.prim.criadoEm))}
+    <p class="muted" style="margin:12px 0 4px">Histórico</p>
+    ${g.usos.map(x => `<div style="font-size:13px;padding:2px 0">${fmtDt(x.criadoEm)} — ${ACAO[x.acao] || x.acao}${x.acao === 'imprimir' && ABA[x.aba] ? ` (${ABA[x.aba]})` : ''}</div>`).join('')}
+  </div>`;
+  $('#kitDet').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('#btnKitCsv').onclick = () => {
+  const head = ['Último uso', 'Primeiro uso', 'Cidade', 'Organização', 'Evento', 'Data', 'Local', 'Cadernos', 'Participantes', 'Impressões', 'Questões editadas', 'Código'];
+  const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = KIT.map(g => { const u = g.ult; return [fmtDt(u.criadoEm), fmtDt(g.prim.criadoEm), u.cidade, u.org, u.evento, u.data, u.local, u.ncad, u.participantes,
+    g.usos.filter(x => x.acao !== 'config').length, (u.editadas || []).map(n => n + 1).join(' '), g.codigo].map(cell).join(';'); });
+  const blob = new Blob(['\ufeff' + [head.map(cell).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'enem-kit-cidades.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 
 function listen() {
