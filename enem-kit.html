@@ -63,6 +63,13 @@ body{background:#2a2a2a;color:var(--tinta);font-family:Inter,system-ui,sans-seri
 .form .btn{border-color:#000;background:#000;color:#fff}
 .form .btn.sec{background:#fff;color:#000}
 .oculto{display:none}
+.form .campo-cor{display:flex;flex-direction:column;gap:1.2mm;font-size:9.5pt;font-weight:600}
+.campo-cor small{font-weight:400;color:var(--cinza);font-size:8.5pt}
+.paleta{display:flex;flex-wrap:wrap;gap:2mm;align-items:center}
+.cor-pronta{width:10mm;height:10mm;border:1.5px solid #000;padding:0;cursor:pointer;border-radius:0}
+.cor-pronta.on{outline:2.5px solid #000;outline-offset:2px}
+.paleta .outra{width:10mm;height:10mm;border:1.5px dashed #000;position:relative;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.form .paleta .outra input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .lnk{font:600 9.5pt Inter,sans-serif;background:none;border:0;padding:0;color:#000;text-decoration:underline;cursor:pointer;display:inline}
 .codigo .lnk{margin-left:2mm}
 .form label.lnk{display:inline}
@@ -301,6 +308,7 @@ function seedDe(codigo, n){ // FNV-1a
   return h|0;
 }
 
+const PALETA = [["#CAAB5B","Dourado"],["#FF6600","Laranja"],["#D62828","Vermelho"],["#7B2CBF","Roxo"],["#1F5FD6","Azul"],["#0E7C86","Petróleo"],["#2E8B57","Verde"],["#555555","Cinza"]];
 const PADRAO = {evento:"ENEM Bíblico 2026", org:"", cidade:"", data:"", local:"", duracao:"2 horas", saida:"30 minutos",
   ncad:4, participantes:"", codigo:"", topo:"escuro", acento:"#CAAB5B", logo:"", credito:true};
 let S = {...PADRAO}, EDITS = {};
@@ -546,7 +554,7 @@ function htmlPersonalizar(){
           ${S.logo?`<button class="btn sec" data-acao="tiraLogo">Remover</button>`:""}
         </div></div>
       <label>Topo da capa<select data-k="topo"><option value="escuro" ${S.topo==="escuro"?"selected":""}>Preto (logo clara)</option><option value="claro" ${S.topo==="claro"?"selected":""}>Branco (logo escura)</option></select></label>
-      <label>Cor de destaque<span class="logo-linha"><input type="color" data-k="acento" value="${S.acento}"><button class="btn sec peq" data-acao="corPadrao">Voltar ao dourado</button></span></label>
+      <div class="campo-cor">Cor de destaque<span class="paleta">${PALETA.map(([c,n])=>`<button class="cor-pronta ${S.acento.toLowerCase()===c.toLowerCase()?"on":""}" data-acao="cor" data-cor="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join("")}<span class="outra" title="Outra cor"><input type="color" data-k="acento" value="${S.acento}" aria-label="Outra cor"></span></span><small>Toque numa cor ou no último quadrado para escolher outra.</small></div>
       <label class="cheio" style="flex-direction:row;align-items:center;gap:2mm;font-weight:400"><input type="checkbox" data-k="credito" ${S.credito?"checked":""}> Mostrar na capa “Prova elaborada pela DJAD Patu”</label>
     </div></fieldset>
 
@@ -645,7 +653,7 @@ document.addEventListener("click", e=>{
   if(a==="novoCodigo"){ if(!confirm("Gerar outro código muda a ordem de todas as questões e o gabarito. Se você já imprimiu, não troque. Continuar?")) return; S.codigo = novoCodigo(); }
   if(a==="digitarCodigo"){ const c = (prompt("Digite o código da prova (letras e números):", S.codigo)||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12); if(!c) return; S.codigo = c; }
   if(a==="tiraLogo") S.logo = "";
-  if(a==="corPadrao") S.acento = PADRAO.acento;
+  if(a==="cor") S.acento = b.dataset.cor;
   if(a==="restaurar"){ delete EDITS[b.dataset.i]; }
   if(a==="exportar"){
     registrar("config");
@@ -674,7 +682,8 @@ document.addEventListener("input", e=>{
     const k = el.dataset.k;
     S[k] = el.type==="checkbox" ? el.checked : (k==="ncad" ? +el.value : el.value);
     salvar();
-    if(el.tagName==="SELECT" || el.type==="checkbox" || el.type==="color") render(); // muda a própria tela
+    if(el.type==="color"){ aplicaCores(); return; } // não redesenha: fecharia o seletor no meio do arrasto
+    if(el.tagName==="SELECT" || el.type==="checkbox") render(); // muda a própria tela
     if(["cidade","org","evento","local","data","participantes"].includes(k)){ clearTimeout(tmrPre); tmrPre = setTimeout(registraPreenchimento, 5000); }
     return;
   }
@@ -696,6 +705,7 @@ document.addEventListener("toggle", e=>{
 
 // arquivos: logo e configuração
 document.addEventListener("change", async e=>{
+  if(e.target.type==="color"){ salvar(); render(); return; }
   if(e.target.id==="logoArq" && e.target.files[0]){
     S.logo = await reduzLogo(e.target.files[0]); salvar(); render();
   }
