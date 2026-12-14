@@ -484,17 +484,6 @@ function htmlGabaritos(){
       <table>${itens.map(it=>`<tr><td>${String(it.num).padStart(2,"0")}</td><td>${LETRAS[it.certa]}</td></tr>`).join("")}</table>
       <div class="dist">${LETRAS.map((l,i)=>`${l}:${cont[i]}`).join(" · ")}</div></div>`;
   });
-  h += `</div><div class="com"><h2>GABARITO <b>COMENTADO</b></h2>
-    <p class="sub">Use na correção coletiva ou na EBD. Cada questão mostra o número e a letra correta em cada caderno.</p>`;
-  let areaAtual = -1;
-  KQ.forEach((q,qi)=>{
-    if(q.a!==areaAtual){ areaAtual=q.a; h+=`<div class="com-area">Área ${areaAtual+1} · ${AREAS[areaAtual].nome}</div>`; }
-    const map = CADS.map((cad,ci)=>{ const it = MONT[ci].find(x=>x.qi===qi);
-      return `<span><i style="background:${cad.cor}"></i>${cad.nome}: <b>${String(it.num).padStart(2,"0")} – ${LETRAS[it.certa]}</b></span>`; }).join("");
-    h += `<div class="com-item"><div class="map">${map}</div><div>
-      <div class="meta">${q.f}<span class="tag">${DIF[q.d]}</span></div>
-      <div class="resp">${q.c}</div><div>${q.r}</div></div></div>`;
-  });
   return h + `</div></div>`;
 }
 
@@ -527,7 +516,6 @@ function htmlGuia(){
       <li>Separe os cartões por cor de caderno e use a coluna da cor certa no gabarito oficial.</li>
       <li>Questão com duas marcas ou rasura não conta. Anote o total de acertos no quadro “uso do corretor”.</li>
       <li>Sugestão de desempate: mais acertos na Área 5 (Doutrina e Vida Cristã); depois, na Área 4; depois, o mais novo.</li>
-      <li>O gabarito comentado serve para a correção coletiva no fim da prova ou numa aula da EBD.</li>
     </ol>
   </div>`;
 }
@@ -602,7 +590,6 @@ function htmlEditor(){
         ${ta("e","Enunciado")}
         ${ta("c","Resposta certa","certa")}
         ${[0,1,2,3].map(j=>ta("w"+j,`Errada ${j+1}`)).join("")}
-        ${ta("r","Comentário (vai no gabarito comentado)")}
         <div class="bts">${ed?`<button class="btn sec peq" data-acao="restaurar" data-i="${i}">Voltar ao texto original</button>`:""}<span class="erro"></span></div>
       </div></details>`;
   });
