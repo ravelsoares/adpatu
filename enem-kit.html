@@ -87,7 +87,12 @@ body{background:#2a2a2a;color:var(--tinta);font-family:Inter,system-ui,sans-seri
 .ed summary{cursor:pointer;padding:3mm 0;font-size:10pt;line-height:1.4;list-style:none;display:grid;grid-template-columns:12mm 1fr auto;gap:3mm;align-items:start}
 .ed summary::-webkit-details-marker{display:none}
 .ed summary .n{font:800 9pt Inter;color:var(--cinza)}
-.ed summary .st{font:700 8pt Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
+.ed summary .st{display:block;margin-top:1mm;font:700 7.5pt Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
+.ed summary:hover{background:#f6f6f6}
+.ed-bt{font:700 9pt Inter;border:1.5px solid #000;padding:1.5mm 3mm;white-space:nowrap;align-self:center}
+.ed-bt::before{content:"Editar"}
+.ed[open] .ed-bt{background:#000;color:#fff}
+.ed[open] .ed-bt::before{content:"Fechar"}
 .ed.mudou summary .st{color:#b24a00}
 .ed .corpo{display:grid;gap:3mm;padding:0 0 5mm 15mm}
 .ed .corpo label{display:flex;flex-direction:column;gap:1mm;font-size:8.5pt;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
@@ -581,7 +586,7 @@ function htmlPersonalizar(){
 
 function htmlEditor(){
   let h = `<div class="folha"><h2 class="ed-tit">AS <b>QUESTÕES</b></h2>
-    <p class="ed-sub">Você pode ajustar o texto de qualquer questão: trocar uma palavra, atualizar um exemplo, corrigir algo. Mantenha a resposta certa no campo verde e as quatro erradas parecidas com ela em tamanho e estilo, senão a certa fica óbvia. Para negrito, escreva <b>**assim**</b>. O número de questões é fixo em ${NQ}, porque o cartão-resposta e o gabarito dependem disso.</p>`;
+    <p class="ed-sub">Toque em <b>Editar</b> para ajustar o texto de qualquer questão: trocar uma palavra, atualizar um exemplo, corrigir algo. Mantenha a resposta certa no campo verde e as quatro erradas parecidas com ela em tamanho e estilo, senão a certa fica óbvia. Para negrito, escreva <b>**assim**</b>. O número de questões é fixo em ${NQ}, porque o cartão-resposta e o gabarito dependem disso.</p>`;
   let area = -1;
   Q.forEach((_,i)=>{
     const q = questao(i), ed = EDITS[i];
@@ -589,8 +594,9 @@ function htmlEditor(){
     const val = k=> ed && ed[k]!==undefined ? ed[k] : paraTexto(k[0]==="w" ? Q[i].w[+k[1]] : Q[i][k]);
     const ta = (k,rot,cls="")=>`<label class="${cls}">${rot}<textarea data-q="${i}" data-c="${k}" rows="2">${escH(val(k))}</textarea></label>`;
     h += `<details class="ed ${ed?"mudou":""}" data-i="${i}"><summary><span class="n">${String(i+1).padStart(2,"0")}</span>
-      <span>${(t=>escH(t.slice(0,140))+(t.length>140?"…":""))(paraTexto(q.e).replace(/\*\*/g,"").replace(/\n/g," "))}</span>
-      <span class="st">${ed?"editada":DIF[q.d]}</span></summary>
+      <span>${(t=>escH(t.slice(0,140))+(t.length>140?"…":""))(paraTexto(q.e).replace(/\*\*/g,"").replace(/\n/g," "))}
+        <span class="st">${ed?"editada":DIF[q.d]}</span></span>
+      <span class="ed-bt" aria-hidden="true"></span></summary>
       <div class="corpo">
         <div class="dupla"><label>Referência<input data-q="${i}" data-c="f" value="${escH(val("f"))}"></label>${ta("t","Texto-base (opcional)")}</div>
         ${ta("e","Enunciado")}
