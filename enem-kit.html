@@ -63,6 +63,15 @@ body{background:#2a2a2a;color:var(--tinta);font-family:Inter,system-ui,sans-seri
 .form .btn{border-color:#000;background:#000;color:#fff}
 .form .btn.sec{background:#fff;color:#000}
 .oculto{display:none}
+.lnk{font:600 9.5pt Inter,sans-serif;background:none;border:0;padding:0;color:#000;text-decoration:underline;cursor:pointer;display:inline}
+.codigo .lnk{margin-left:2mm}
+.form label.lnk{display:inline}
+.gerar{border-top:2px solid #000;padding-top:6mm;margin-top:2mm}
+.gerar .btn{width:100%;font:900 16pt Montserrat,sans-serif;letter-spacing:.06em;padding:5mm;background:var(--dourado);border-color:var(--dourado);color:#000}
+.gerar p{font-size:9.5pt;color:#333;margin:2.5mm 0 0;text-align:center}
+.rodape-form{margin-top:10mm;font-size:8.5pt;color:var(--cinza)}
+.rodape-form p{margin:1mm 0}
+.rodape-form .lnk{font-size:8.5pt;font-weight:500;color:var(--cinza)}
 
 /* ---------- editor de questões ---------- */
 .ed-sub{font-size:10pt;color:#333;line-height:1.5;margin:0 0 5mm;max-width:160mm}
@@ -517,7 +526,7 @@ function htmlPersonalizar(){
   const i = (k,rot,ph,dica)=>`<label>${rot}<input type="text" data-k="${k}" value="${escH(S[k])}" placeholder="${escH(ph||"")}">${dica?`<small>${dica}</small>`:""}</label>`;
   return `<div class="folha form">
     <h2>MONTE O SEU <b>ENEM BÍBLICO</b></h2>
-    <p class="intro">Preencha os dados da sua cidade, coloque a logo do seu departamento e imprima. São ${NQ} questões em ${AREAS.length} áreas, com cadernos em cores diferentes para evitar cola, cartão-resposta e gabarito comentado. Tudo fica salvo neste navegador.</p>
+    <p class="intro">Preencha, coloque sua logo e gere a prova. Tudo fica salvo neste navegador.</p>
 
     <fieldset><legend>Evento</legend><div class="grade">
       ${i("evento","Nome do evento","ENEM Bíblico 2026")}
@@ -538,34 +547,27 @@ function htmlPersonalizar(){
         </div></div>
       <label>Topo da capa<select data-k="topo"><option value="escuro" ${S.topo==="escuro"?"selected":""}>Preto (logo clara)</option><option value="claro" ${S.topo==="claro"?"selected":""}>Branco (logo escura)</option></select></label>
       <label>Cor de destaque<span class="logo-linha"><input type="color" data-k="acento" value="${S.acento}"><button class="btn sec peq" data-acao="corPadrao">Voltar ao dourado</button></span></label>
+      <label class="cheio" style="flex-direction:row;align-items:center;gap:2mm;font-weight:400"><input type="checkbox" data-k="credito" ${S.credito?"checked":""}> Mostrar na capa “Prova elaborada pela DJAD Patu”</label>
     </div></fieldset>
 
     <fieldset><legend>Cadernos</legend><div class="grade">
       <label>Quantos cadernos (cores)<select data-k="ncad">${[1,2,3,4].map(n=>`<option value="${n}" ${S.ncad===n?"selected":""}>${n} — ${CORES.slice(0,n).map(c=>c.nome).join(", ")}</option>`).join("")}</select>
         <small>Com 2 ou mais, as questões e as letras mudam de lugar em cada cor.</small></label>
       ${i("participantes","Participantes esperados","ex.: 80","Usado no guia para calcular quantas cópias imprimir.")}
-      <div class="cheio"><label>Código da prova</label>
+      <div class="cheio"><label>Código da prova <small>Cada cidade tem o seu, então o gabarito é só seu. Depois de imprimir, não troque.</small></label>
         <div class="codigo" style="margin-top:2mm"><output>${escH(S.codigo)}</output>
-          <button class="btn sec" data-acao="novoCodigo">Gerar outro código</button>
-          <button class="btn sec" data-acao="digitarCodigo">Digitar um código</button></div>
-        <p class="aviso">O código decide a ordem das questões e das letras. Cada líder recebe um código próprio, então o seu gabarito é diferente do de qualquer outra cidade. <b>Anote o código:</b> com ele você gera de novo os mesmos cadernos em outro computador. Depois de imprimir, não troque.</p></div>
+          <button class="lnk" data-acao="novoCodigo">gerar outro</button><button class="lnk" data-acao="digitarCodigo">digitar um código</button></div></div>
     </div></fieldset>
 
-    <fieldset><legend>Guardar e levar para outro computador</legend>
-      <div class="logo-linha">
-        <button class="btn" data-acao="exportar">Baixar arquivo de configuração</button>
-        <label class="btn sec" style="display:inline-block;cursor:pointer">Abrir arquivo<input type="file" accept="application/json,.json" id="cfgArq" class="oculto"></label>
-        <button class="btn sec" data-acao="zerar">Começar do zero</button>
-      </div>
-      <p class="aviso">O arquivo leva tudo: dados, logo, código e questões editadas. Mande para outro líder da sua equipe se ele for imprimir.</p>
-    </fieldset>
+    <div class="gerar">
+      <button class="btn" data-acao="tudo">GERAR A PROVA</button>
+      <p>Abre a impressão com ${CADS.length>1?`os ${CADS.length} cadernos`:"o caderno"}, o cartão-resposta, o gabarito e o guia do aplicador. Para ter o arquivo, escolha “Salvar como PDF”.</p>
+    </div>
 
-    <fieldset><legend>Crédito</legend>
-      <label style="flex-direction:row;align-items:center;gap:2mm;font-weight:400"><input type="checkbox" data-k="credito" ${S.credito?"checked":""}> Mostrar na capa “Prova elaborada pela DJAD Patu”</label>
-    </fieldset>
-
-    <p class="intro" style="margin:0"><b>Próximo passo:</b> confira as questões na aba <b>Questões</b> (dá para ajustar o texto) e depois imprima cada caderno, o cartão-resposta, o gabarito e o guia — ou use <b>Imprimir tudo</b> e escolha “Salvar como PDF” para mandar para a gráfica.</p>
-    <p class="aviso">Quando você abre esta página, preenche os dados, imprime ou baixa a configuração, a cidade, os dados do evento e uma miniatura da logo são enviados à DJAD Patu, para sabermos onde a prova está sendo aplicada. As questões editadas não são enviadas, só quais foram mudadas.</p>
+    <div class="rodape-form">
+      <p>Em outro computador: <button class="lnk" data-acao="exportar">baixar configuração</button> · <label class="lnk">abrir arquivo<input type="file" accept="application/json,.json" id="cfgArq" class="oculto"></label> · <button class="lnk" data-acao="zerar">começar do zero</button></p>
+      <p>A cidade e os dados do evento ficam registrados com a DJAD Patu.</p>
+    </div>
   </div>`;
 }
 
@@ -628,8 +630,8 @@ function render(){
   $("#folhas").innerHTML = V.filter(v=>!v.sep).map(v=>`<section class="vista ${mostra(v)?"ativa":""}" id="v-${v.id}">${mostra(v)?v.html():""}</section>`).join("");
   $("#abas").innerHTML = V.map(v=>v.sep?`<span class="sep"></span>`:`<button aria-pressed="${v.id===atual}" data-v="${v.id}">${v.cor?`<span class="bola" style="background:${v.cor}"></span>`:""}${v.rotulo}</button>`).join("");
   const naTela = V.find(v=>v.id===atual)?.tela;
-  $("#acoes").innerHTML = (naTela?"":`<button class="btn" data-acao="imprimir">Imprimir esta aba</button>`)
-    + `<button class="btn ${naTela?"":"sec"}" data-acao="tudo">Imprimir tudo (${CADS.length} caderno${CADS.length>1?"s":""} + cartão + gabarito + guia)</button>`;
+  $("#acoes").innerHTML = (naTela?"":`<button class="btn" data-acao="imprimir">Imprimir só esta aba</button>`)
+    + (atual==="config"?"":`<button class="btn ${naTela?"":"sec"}" data-acao="tudo">Gerar a prova completa</button>`);
   document.querySelectorAll("#v-questoes details").forEach(d=>{ if(abertos.has(d.dataset.i)) d.open = true; });
 }
 function trocaAba(id){ atual = id; salvar(); render(); window.scrollTo(0,0); }
