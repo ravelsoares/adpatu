@@ -241,6 +241,8 @@
       },
       { "source": "/djad/enem-adesivos", "destination": "/adesivos-fiscal.html" },
       { "source": "/djad/enem-correcao", "destination": "/enem-correcao.html" },
+      { "source": "/djad/enem-kit", "destination": "/enem-kit.html" },
+      { "source": "/enem-biblico", "destination": "/enem-kit.html" },
       {
         "source": "/djad/fabrica-artes",
         "destination": "/fabrica-artes.html"

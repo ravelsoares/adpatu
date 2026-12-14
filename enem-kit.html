@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol!=="file:")document.write('<base href="/">')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENEM Bíblico · Kit do líder</title>
+<meta name="description" content="Monte o ENEM Bíblico na sua cidade: personalize, gere cadernos próprios e imprima prova, cartão-resposta e gabarito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dourado:#CAAB5B; --dourado-esc:#9A7B2E; --preto:#0a0a0a; --tinta:#161616; --cinza:#6b6b6b; --linha:#d6d6d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2a2a;color:var(--tinta);font-family:Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* ---------- barra (só na tela) ---------- */
+.barra{position:sticky;top:0;z-index:10;background:var(--preto);color:#fff;padding:12px 16px 10px;border-bottom:3px solid var(--dourado)}
+.barra h1{font-family:Montserrat,sans-serif;font-weight:900;letter-spacing:.04em;margin:0 0 8px;font-size:20px}
+.barra h1 span{color:var(--dourado)}
+.barra h1 small{font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#999;margin-left:8px}
+.abas{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.abas button{flex:0 0 auto;font:600 13px Inter,sans-serif;border:1px solid #444;background:#1b1b1b;color:#ddd;border-radius:3px;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.abas button[aria-pressed="true"]{background:var(--dourado);border-color:var(--dourado);color:#000}
+.abas .bola{width:11px;height:11px;border-radius:50%;border:1px solid #888;display:inline-block}
+.abas .sep{flex:0 0 1px;background:#444;margin:2px 4px}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.btn{font:700 13px Inter,sans-serif;border:1px solid var(--dourado);background:var(--dourado);color:#000;border-radius:3px;padding:8px 13px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--dourado)}
+.btn.peq{padding:5px 9px;font-size:12px}
+
+/* ---------- folhas ---------- */
+.folhas{padding:24px 16px 60px}
+.folha{background:#fff;width:210mm;max-width:100%;margin:0 auto 24px;padding:14mm 12mm;box-shadow:0 6px 30px rgba(0,0,0,.4);position:relative}
+.vista{display:none}
+.vista.ativa{display:block}
+
+/* ---------- personalizar ---------- */
+.form h2,.ed-tit,.guia h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:20pt;margin:0 0 2mm;letter-spacing:.01em}
+.form h2 b,.ed-tit b,.guia h2 b{color:var(--dourado-esc)}
+.form .intro{font-size:10.5pt;line-height:1.5;color:#333;margin:0 0 6mm;max-width:150mm}
+.form fieldset{border:0;border-top:2px solid #000;margin:0 0 7mm;padding:3mm 0 0}
+.form legend{font:800 9pt Inter;letter-spacing:.14em;text-transform:uppercase;padding:0 2mm 0 0}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:4mm 5mm}
+.grade .cheio{grid-column:1/-1}
+.grade>*,.ed .dupla>*{min-width:0}
+.form label{display:flex;flex-direction:column;gap:1.2mm;font-size:9.5pt;font-weight:600}
+.form label small{font-weight:400;color:var(--cinza);font-size:8.5pt}
+.form input[type=text],.form input[type=number],.form select,.ed textarea,.ed input{font:400 11pt Inter,sans-serif;border:1.5px solid #000;border-radius:2px;padding:2.2mm 2.5mm;width:100%;background:#fff;color:#000}
+.form input[type=color]{width:16mm;height:10mm;border:1.5px solid #000;padding:0;background:#fff}
+.logo-linha{display:flex;gap:4mm;align-items:center;flex-wrap:wrap}
+.logo-prev{width:40mm;height:22mm;border:1.5px dashed #999;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:var(--cinza);text-align:center;padding:2mm}
+.logo-prev img{max-width:100%;max-height:100%}
+.logo-prev.escuro{background:var(--preto);border-style:solid}
+.codigo{display:flex;align-items:center;gap:4mm;flex-wrap:wrap}
+.codigo output{font:900 22pt Montserrat,sans-serif;letter-spacing:.12em;border:2px solid #000;padding:1mm 4mm}
+.aviso{font-size:9pt;line-height:1.5;color:#333;border-left:3px solid var(--dourado);padding:1mm 0 1mm 3mm;margin:3mm 0 0}
+.form .btn{border-color:#000;background:#000;color:#fff}
+.form .btn.sec{background:#fff;color:#000}
+.oculto{display:none}
+
+/* ---------- editor de questões ---------- */
+.ed-sub{font-size:10pt;color:#333;line-height:1.5;margin:0 0 5mm;max-width:160mm}
+.ed-area{font:800 9pt Inter;letter-spacing:.08em;text-transform:uppercase;background:var(--preto);color:#fff;padding:1.8mm 3mm;border-left:3mm solid var(--dourado);margin:6mm 0 0}
+.ed{border-bottom:1px solid var(--linha)}
+.ed summary{cursor:pointer;padding:3mm 0;font-size:10pt;line-height:1.4;list-style:none;display:grid;grid-template-columns:12mm 1fr auto;gap:3mm;align-items:start}
+.ed summary::-webkit-details-marker{display:none}
+.ed summary .n{font:800 9pt Inter;color:var(--cinza)}
+.ed summary .st{font:700 8pt Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--cinza)}
+.ed.mudou summary .st{color:#b24a00}
+.ed .corpo{display:grid;gap:3mm;padding:0 0 5mm 15mm}
+.ed .corpo label{display:flex;flex-direction:column;gap:1mm;font-size:8.5pt;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ed .corpo label.certa{color:#0a6b2a}
+.ed textarea{min-height:16mm;resize:vertical;font-size:10.5pt;line-height:1.4}
+.ed .dupla{display:grid;grid-template-columns:1fr 2fr;gap:3mm}
+.ed .bts{display:flex;gap:3mm;align-items:center}
+.ed .erro{color:#b00020;font-size:9pt}
+
+/* ---------- capa ---------- */
+.capa{padding:0;min-height:297mm;display:flex;flex-direction:column}
+.capa-topo{background:var(--preto);color:#fff;padding:9mm 12mm 8mm;display:flex;gap:8mm;align-items:center;border-bottom:3mm solid var(--dourado)}
+.capa-topo.claro{background:#fff;color:#000;border-top:1px solid var(--linha)}
+.capa-topo img{height:28mm;max-width:60mm;width:auto;object-fit:contain}
+.capa-topo .t1{font-family:Montserrat,sans-serif;font-weight:900;font-size:34pt;line-height:1;letter-spacing:-.01em}
+.capa-topo .t1 b{color:var(--dourado);font-weight:900}
+.capa-topo.claro .t1 b{color:var(--dourado-esc)}
+.capa-topo .t2{font-size:11pt;letter-spacing:.16em;text-transform:uppercase;color:#ccc;margin-top:2mm}
+.capa-topo.claro .t2{color:#555}
+.faixa-cor{display:flex;align-items:center;justify-content:space-between;padding:4mm 12mm;border-bottom:1px solid var(--linha)}
+.faixa-cor .num{font-family:Montserrat,sans-serif;font-weight:900;font-size:24pt;line-height:1}
+.faixa-cor .cor{font-family:Montserrat,sans-serif;font-weight:900;font-size:20pt;letter-spacing:.06em;padding:2mm 8mm;border:2px solid #000;border-radius:2mm}
+.capa-corpo{padding:6mm 12mm;flex:1;display:flex;flex-direction:column;gap:5mm}
+.campo{border:1.5px solid #000;border-radius:2mm;padding:2.5mm 3mm;font-size:8.5pt;color:var(--cinza);height:13mm}
+.campos{display:grid;grid-template-columns:3fr 1fr;gap:3mm}
+.capa h3{font:800 10pt Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 2mm;color:#000}
+.capa ol{margin:0;padding-left:5mm;font-size:10pt;line-height:1.5}
+.areas-tab{width:100%;border-collapse:collapse;font-size:10pt}
+.areas-tab td{border-bottom:1px solid var(--linha);padding:2mm 1mm}
+.areas-tab td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.capa-rodape{padding:5mm 12mm;border-top:1px solid var(--linha);font-size:9pt;color:var(--cinza);display:flex;justify-content:space-between;gap:4mm;flex-wrap:wrap}
+.credito{font-size:7.5pt;color:#999;padding:0 12mm 4mm}
+.verso{font-family:"Source Serif 4",serif;font-style:italic;font-size:11pt;color:#333;border-left:3px solid var(--dourado);padding-left:4mm}
+
+/* ---------- questões ---------- */
+.cab-cad{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:2mm;margin-bottom:4mm;font-size:8.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.cab-cad .marca{display:inline-flex;align-items:center;gap:2mm}
+.cab-cad .marca i{width:4mm;height:4mm;border:1px solid #000;border-radius:50%;display:inline-block}
+.colunas{column-count:2;column-gap:8mm;column-rule:1px solid var(--linha)}
+.area-tit{break-inside:avoid;break-after:avoid;background:var(--preto);color:#fff;padding:2.2mm 3mm;margin:0 0 4mm;border-left:3mm solid var(--dourado);font-size:8.5pt;line-height:1.3}
+.area-tit b{display:block;font-family:Montserrat,sans-serif;font-weight:900;font-size:10.5pt;letter-spacing:.01em}
+.q{break-inside:avoid;margin:0 0 5.5mm;font-size:9.4pt;line-height:1.42}
+.q .qn{font:800 9pt Inter,sans-serif;letter-spacing:.06em;display:inline-block;border-bottom:2px solid var(--dourado);margin-bottom:2mm}
+.tb{font-family:"Source Serif 4",serif;font-size:9.8pt;margin:0 0 2.5mm;padding:2.5mm 3mm;background:#f5f5f5;border-left:2px solid #999}
+.tb cite{display:block;text-align:right;font-style:normal;font-family:Inter,sans-serif;font-size:7.8pt;color:var(--cinza);margin-top:1mm}
+.en{margin:0 0 2mm}
+.alts{list-style:none;margin:0;padding:0}
+.alts li{display:flex;gap:2mm;margin:0 0 1.2mm}
+.alts .l{flex:0 0 5mm;height:5mm;border:1.2px solid #000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:7.5pt;margin-top:.2mm}
+.fim{break-inside:avoid;text-align:center;font-family:Montserrat,sans-serif;font-weight:900;letter-spacing:.1em;margin-top:4mm;padding-top:3mm;border-top:2px solid #000}
+
+/* ---------- cartão-resposta ---------- */
+.cartao h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:20pt;margin:0;letter-spacing:.02em}
+.cartao h2 b{color:var(--dourado-esc);font-weight:900}
+.cartao .topo{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #000;padding-bottom:3mm;margin-bottom:4mm;gap:4mm}
+.cartao .topo small{font-size:8.5pt;color:var(--cinza)}
+.cartao .topo img{height:16mm;max-width:45mm;object-fit:contain}
+.cartao .campos{grid-template-columns:3fr 2fr 1fr;margin-bottom:4mm}
+.cad-escolha{display:flex;flex-wrap:wrap;gap:6mm;align-items:center;border:1.5px solid #000;border-radius:2mm;padding:3mm 4mm;margin-bottom:3mm;font-size:9.5pt}
+.cad-escolha strong{font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase}
+.cad-escolha span{display:inline-flex;align-items:center;gap:2mm}
+.cad-escolha i{width:5mm;height:5mm;border:1.5px solid #000;border-radius:50%;display:inline-block}
+.instr-cartao{font-size:8.5pt;color:#333;margin:0 0 4mm;display:flex;gap:4mm;align-items:center;flex-wrap:wrap}
+.instr-cartao .ex{display:inline-flex;gap:1.5mm;align-items:center}
+.bub{width:5.2mm;height:5.2mm;border:1.2px solid #000;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:7pt;font-weight:700}
+.bub.on{background:#000;color:#000}
+.grade-resp{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.bloco-resp{border:1.5px solid #000;border-radius:2mm;padding:2mm 3mm}
+.bloco-resp .lin{display:flex;align-items:center;gap:1.6mm;padding:1.05mm 0;border-bottom:1px dotted #bbb}
+.bloco-resp .lin:last-child{border-bottom:0}
+.bloco-resp .lin:nth-child(5n){border-bottom:1px solid #000}
+.bloco-resp .n{width:7mm;font-weight:800;font-size:9pt;text-align:right;margin-right:1mm}
+.ass{margin-top:6mm;display:grid;grid-template-columns:2fr 1fr;gap:6mm;font-size:8.5pt;color:var(--cinza)}
+.ass div{border-top:1px solid #000;padding-top:1mm}
+.nota{border:2px solid #000!important;border-radius:2mm;padding:2mm!important;height:16mm}
+
+/* ---------- gabaritos ---------- */
+.gab h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:18pt;margin:0 0 1mm}
+.gab h2 b{color:var(--dourado-esc);font-weight:900}
+.gab .sub{font-size:9pt;color:var(--cinza);margin:0 0 5mm}
+.gab-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-bottom:6mm}
+.gab-cad{border:1.5px solid #000;border-radius:2mm;overflow:hidden;break-inside:avoid}
+.gab-cad h4{margin:0;padding:2mm 3mm;font:800 9pt Inter;letter-spacing:.08em;text-transform:uppercase;border-bottom:1.5px solid #000;display:flex;align-items:center;gap:2mm}
+.gab-cad h4 i{width:4mm;height:4mm;border:1px solid #000;border-radius:50%;display:inline-block}
+.gab-cad table{width:100%;border-collapse:collapse;font-size:8.6pt}
+.gab-cad td{padding:.55mm 2mm;border-bottom:1px solid #eee;text-align:center}
+.gab-cad td:first-child{text-align:right;color:var(--cinza);width:45%}
+.gab-cad td:last-child{font-weight:800}
+.gab-cad tr:nth-child(5n) td{border-bottom:1px solid #999}
+.dist{font-size:7.5pt;color:var(--cinza);padding:1.5mm 2mm;border-top:1px solid #000}
+.com{break-before:page}
+.com-item{break-inside:avoid;border-bottom:1px solid var(--linha);padding:2.5mm 0;font-size:9pt;line-height:1.4;display:grid;grid-template-columns:30mm 1fr;gap:4mm}
+.com-item .map{font-size:7.8pt;line-height:1.5}
+.com-item .map span{display:flex;align-items:center;gap:1.5mm}
+.com-item .map i{width:3mm;height:3mm;border:1px solid #000;border-radius:50%;display:inline-block}
+.com-item .resp{font-weight:700}
+.com-item .meta{font-size:7.8pt;color:var(--cinza);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.5mm}
+.tag{display:inline-block;border:1px solid #999;border-radius:1mm;padding:0 1.2mm;margin-left:1mm}
+.com-area{font:800 9pt Inter;letter-spacing:.08em;text-transform:uppercase;background:var(--preto);color:#fff;padding:1.8mm 3mm;border-left:3mm solid var(--dourado);margin:4mm 0 1mm;break-after:avoid}
+
+/* ---------- guia ---------- */
+.guia .lead{font-size:10.5pt;color:#333;margin:0 0 5mm}
+.guia h3{font:800 9.5pt Inter;letter-spacing:.12em;text-transform:uppercase;border-top:2px solid #000;padding-top:2mm;margin:6mm 0 2mm}
+.guia ol,.guia ul{margin:0;padding-left:5mm;font-size:10pt;line-height:1.55}
+.guia li{margin-bottom:1.2mm}
+.guia .conta{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3mm 0}
+.guia .conta div{border:1.5px solid #000;padding:2mm 3mm;font-size:9pt}
+.guia .conta b{display:block;font:900 18pt Montserrat,sans-serif}
+
+@media screen and (max-width:820px){
+  .folhas{padding:14px 6px 40px}
+  .folha{padding:8mm 6mm}
+  .colunas{column-count:1}
+  .gab-grade,.guia .conta{grid-template-columns:repeat(2,1fr)}
+  .grade-resp,.grade,.ed .dupla{grid-template-columns:1fr}
+  .ed .corpo{padding-left:0}
+  .capa-topo{flex-direction:column;align-items:flex-start;gap:4mm}
+  .capa-topo .t1{font-size:30pt}
+  .form h2,.ed-tit,.guia h2{font-size:16pt}
+  .codigo output{font-size:18pt}
+}
+
+@page{size:A4;margin:12mm 11mm 14mm}
+@media print{
+  body{background:#fff}
+  .barra,.so-tela{display:none!important}
+  .folhas{padding:0}
+  .folha{box-shadow:none;margin:0;width:auto;max-width:none;padding:0}
+  .capa{min-height:0}
+  .capa-corpo{flex:none}
+  .cab-cad{display:none}
+  .capa-topo,.faixa-cor,.capa-corpo,.capa-rodape,.credito{padding-left:6mm;padding-right:6mm}
+  .vista:not(.ativa){display:none!important}
+  .vista.ativa+.vista.ativa{break-before:page}
+  .quebra{break-before:page}
+}
+</style>
+<style id="paginas"></style>
+</head>
+<body>
+
+<div class="barra">
+  <h1>ENEM <span>BÍBLICO</span><small>Kit do líder</small></h1>
+  <div class="abas" id="abas"></div>
+  <div class="acoes" id="acoes"></div>
+</div>
+
+<div class="folhas" id="folhas"></div>
+
+<script src="scripts/enem-banco.js?v=2"></script>
+<script>
+/* =========================================================
+   Kit do líder: qualquer líder personaliza e imprime o ENEM Bíblico.
+   Reaproveita AREAS, Q, LETRAS, DIF, rng, embaralha e maiorSequencia
+   de scripts/enem-banco.js. Os cadernos daqui usam sementes geradas
+   pelo código da prova, então nunca saem iguais aos da DJAD.
+   Tudo fica no navegador (localStorage); nada vai para o servidor.
+   ========================================================= */
+const $ = s=>document.querySelector(s);
+const escH = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS = "enemKit";
+const CORES = CADERNOS.map(c=>({n:c.n, nome:c.nome, cor:c.cor, txt:c.txt}));
+
+function novoCodigo(){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = new Uint32Array(6);
+  crypto.getRandomValues(b); return [...b].map(x=>A[x%A.length]).join("");
+}
+function seedDe(codigo, n){ // FNV-1a
+  let h = 0x811c9dc5; const s = codigo.toUpperCase()+"|"+n;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h|0;
+}
+
+const PADRAO = {evento:"ENEM Bíblico 2026", org:"", data:"", local:"", duracao:"2 horas", saida:"30 minutos",
+  ncad:4, participantes:"", codigo:"", topo:"escuro", acento:"#CAAB5B", logo:"", credito:true};
+let S = {...PADRAO}, EDITS = {};
+try{
+  const g = JSON.parse(localStorage.getItem(LS)||"null");
+  if(g){ S = limpaCfg(g.cfg||{}); EDITS = limpaEdits(g.edits||{}); }
+}catch(e){}
+if(!S.codigo) S.codigo = novoCodigo();
+
+function limpaCfg(c){
+  const o = {...PADRAO};
+  for(const k of ["evento","org","data","local","duracao","saida","participantes"]) if(typeof c[k]==="string") o[k]=c[k].slice(0,120);
+  if(typeof c.codigo==="string") o.codigo = c.codigo.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
+  if([1,2,3,4].includes(+c.ncad)) o.ncad = +c.ncad;
+  if(c.topo==="claro") o.topo = "claro";
+  if(/^#[0-9a-f]{6}$/i.test(c.acento||"")) o.acento = c.acento;
+  if(typeof c.logo==="string" && /^data:image\/(png|jpeg|webp);base64,/.test(c.logo)) o.logo = c.logo;
+  if(c.credito===false) o.credito = false;
+  return o;
+}
+const CAMPOS_Q = ["t","f","e","c","w0","w1","w2","w3","r"];
+function limpaEdits(ed){
+  const o = {};
+  for(const [i,v] of Object.entries(ed)){
+    if(!Q[+i] || typeof v!=="object" || !v) continue;
+    o[+i] = {}; CAMPOS_Q.forEach(k=>{ if(typeof v[k]==="string") o[+i][k]=v[k].slice(0,2000); });
+  }
+  return o;
+}
+function salvar(){
+  try{ localStorage.setItem(LS, JSON.stringify({cfg:S, edits:EDITS, aba:atual})); }
+  catch(e){ alert("Não deu para guardar no navegador (a logo pode estar muito grande)."); }
+}
+
+/* ---------- texto das questões: o líder escreve texto simples ---------- */
+// banco (HTML) → texto editável: <br> vira quebra de linha, <b> vira **negrito**
+const paraTexto = h=>String(h||"").replace(/<br\s*\/?>\s*/gi,"\n").replace(/<\/?b>/gi,"**").replace(/&nbsp;/g," ")
+  .replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
+// texto editado → HTML seguro
+const paraHtml = t=>escH(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+
+function questao(i){
+  const q = Q[i], ed = EDITS[i];
+  if(!ed) return q;
+  const v = k=>ed[k]!==undefined ? paraHtml(ed[k]) : null;
+  return {...q,
+    t: ed.t!==undefined ? (ed.t.trim()?paraHtml(ed.t):"") : q.t,
+    f: v("f") ?? q.f, e: v("e") ?? q.e, c: v("c") ?? q.c, r: v("r") ?? q.r,
+    w: q.w.map((w,j)=> v("w"+j) ?? w)};
+}
+
+/* ---------- montagem (mesma lógica do banco, com as sementes do código) ---------- */
+let KQ, CADS, MONT;
+function montar(){
+  KQ = Q.map((_,i)=>questao(i));
+  CADS = CORES.slice(0,S.ncad).map(c=>({...c, seed:seedDe(S.codigo,c.n)}));
+  MONT = CADS.map(cad=>{
+    const r = rng(cad.seed), ordem = [];
+    AREAS.forEach((_,ai)=> embaralha(KQ.map((q,i)=>i).filter(i=>KQ[i].a===ai), r).forEach(i=>ordem.push(i)));
+    const base = []; for(let k=0;k<KQ.length;k++) base.push(k%5);
+    let pos; do { pos = embaralha(base, r); } while (maiorSequencia(pos) > 3);
+    return ordem.map((qi,k)=>{
+      const q = KQ[qi], certa = pos[k], erradas = embaralha(q.w, r), alts = []; let e=0;
+      for(let l=0;l<5;l++) alts.push(l===certa ? q.c : erradas[e++]);
+      return {num:k+1, qi, q, alts, certa};
+    });
+  });
+}
+
+/* ---------- cores ---------- */
+function escurecer(hex, f){
+  const n = parseInt(hex.slice(1),16), m = x=>Math.round(x*(1-f));
+  return "#"+[n>>16&255,n>>8&255,n&255].map(m).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function aplicaCores(){
+  document.documentElement.style.setProperty("--dourado", S.acento);
+  document.documentElement.style.setProperty("--dourado-esc", escurecer(S.acento,.25));
+}
+
+/* =========================================================
+   MATERIAL IMPRESSO
+   ========================================================= */
+const ev = ()=>escH(S.evento.trim()||"ENEM Bíblico");
+const sub = ()=>[ev(), escH(S.org.trim())].filter(Boolean).join(" · ");
+const dataLocal = ()=>[S.data, S.local].map(s=>s.trim()).filter(Boolean).map(escH).join(" · ");
+const faixaArea = (ai,itens)=>{ const n = itens.filter(x=>x.q.a===ai).map(x=>x.num); return `Questões ${n[0]} a ${n[n.length-1]}`; };
+
+function htmlCaderno(ci){
+  const cad = CADS[ci], itens = MONT[ci];
+  let h = `<div class="folha capa" style="page:cad${cad.n}">
+    <div class="capa-topo ${S.topo==="claro"?"claro":""}">
+      ${S.logo?`<img src="${S.logo}" alt="">`:""}
+      <div><div class="t1">ENEM <b>BÍBLICO</b></div><div class="t2">${sub()}</div></div>
+    </div>
+    <div class="faixa-cor" style="border-left:6mm solid ${cad.cor}">
+      <div class="num">CADERNO ${cad.n}</div>
+      <div class="cor" style="background:${cad.cor};color:${cad.txt}">${cad.nome.toUpperCase()}</div>
+    </div>
+    <div class="capa-corpo">
+      <div class="campos"><div class="campo">Nome completo</div><div class="campo">Nº de inscrição</div></div>
+      <div>
+        <h3>Leia atentamente as instruções</h3>
+        <ol>
+          <li>Este caderno tem <b>${NQ} questões</b> de múltipla escolha, com cinco alternativas cada (A, B, C, D e E) e <b>apenas uma correta</b>.</li>
+          ${CADS.length>1?`<li>Confira se a cor deste caderno (<b>${cad.nome.toUpperCase()}</b>) é a mesma que você marcou no cartão-resposta. Questões marcadas em um caderno de cor diferente serão corrigidas pelo gabarito errado.</li>`:""}
+          <li>Preencha o círculo da alternativa escolhida com caneta azul ou preta. Questões com mais de uma marcação ou com rasura serão anuladas.</li>
+          <li>O tempo de prova é de <b>${escH(S.duracao.trim()||"2 horas")}</b>, incluindo o preenchimento do cartão-resposta.${S.saida.trim()?` Você só pode sair depois de <b>${escH(S.saida.trim())}</b> de prova.`:""}</li>
+          <li>Durante a prova, não é permitido consultar a Bíblia, o celular, anotações ou outras pessoas.</li>
+          <li>Os textos bíblicos citados seguem a versão <b>Almeida Revista e Corrigida (ARC)</b>.</li>
+          <li>Ao terminar, entregue o <b>cartão-resposta</b> ao aplicador. Você pode levar este caderno.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Áreas da prova</h3>
+        <table class="areas-tab">${AREAS.map((a,ai)=>`<tr><td><b>${ai+1}. ${a.nome}</b> — ${a.desc}</td><td>${faixaArea(ai,itens)}</td></tr>`).join("")}</table>
+      </div>
+      <div class="verso">“Examinais as Escrituras, porque vós cuidais ter nelas a vida eterna, e são elas que de mim testificam.” — João 5.39</div>
+    </div>
+    <div class="capa-rodape"><span>${dataLocal()||"&nbsp;"}</span><span>Caderno ${cad.n} · ${cad.nome}</span></div>
+    ${S.credito?`<div class="credito">Prova elaborada pela DJAD Patu · AD Patu-RN.</div>`:""}
+  </div>`;
+
+  h += `<div class="folha quebra" style="page:cad${cad.n}">
+    <div class="cab-cad"><span>${ev()}</span><span class="marca"><i style="background:${cad.cor}"></i>Caderno ${cad.n} · ${cad.nome}</span></div>
+    <div class="colunas">`;
+  let areaAtual = -1;
+  itens.forEach(it=>{
+    if(it.q.a!==areaAtual){ areaAtual=it.q.a; const A=AREAS[areaAtual];
+      h += `<div class="area-tit"><b>Área ${areaAtual+1} · ${A.nome}</b>${A.desc} · ${faixaArea(areaAtual,itens)}</div>`; }
+    h += `<div class="q"><div class="qn">QUESTÃO ${String(it.num).padStart(2,"0")}</div>
+      ${it.q.t?`<div class="tb">${it.q.t}<cite>${it.q.f} (ARC)</cite></div>`:""}
+      <p class="en">${it.q.e}</p>
+      <ol class="alts">${it.alts.map((a,l)=>`<li><span class="l">${LETRAS[l]}</span><span>${a}</span></li>`).join("")}</ol></div>`;
+  });
+  h += `<div class="fim">FIM DA PROVA · CONFIRA SEU CARTÃO-RESPOSTA</div></div></div>`;
+  return h;
+}
+
+function htmlCartao(){
+  const bloco = ini=>{ let s='<div class="bloco-resp">';
+    for(let n=ini;n<ini+10 && n<=NQ;n++) s+=`<div class="lin"><span class="n">${String(n).padStart(2,"0")}</span>${LETRAS.map(l=>`<span class="bub">${l}</span>`).join("")}</div>`;
+    return s+'</div>'; };
+  const dl = dataLocal();
+  return `<div class="folha cartao" style="page:cartao">
+    <div class="topo"><div><h2>CARTÃO-<b>RESPOSTA</b></h2><small>${sub()}${dl?" · "+dl:""}</small></div>
+      ${S.logo?`<img src="${S.logo}" alt="">`:""}</div>
+    <div class="campos"><div class="campo">Nome completo</div><div class="campo">Congregação</div><div class="campo">Idade</div></div>
+    ${CADS.length>1?`<div class="cad-escolha"><strong>Cor do caderno:</strong>
+      ${CADS.map(cd=>`<span><i></i>${cd.n} · ${cd.nome}</span>`).join("")}</div>`:""}
+    <div class="instr-cartao"><span>Preencha o círculo completamente:</span>
+      <span class="ex"><b>Certo</b> <span class="bub on">A</span></span>
+      <span class="ex"><b>Errado</b> <span class="bub">✓</span><span class="bub">✕</span></span>
+      <span>Marque só uma alternativa por questão. Não rasure.</span></div>
+    <div class="grade-resp">${bloco(1)}${bloco(11)}${bloco(21)}</div>
+    <div class="ass"><div>Assinatura do participante</div><div class="nota">Acertos (uso do corretor): &nbsp;&nbsp;&nbsp;&nbsp; / ${NQ}</div></div>
+  </div>`;
+}
+
+function htmlGabaritos(){
+  const dl = dataLocal();
+  let h = `<div class="folha gab" style="page:gab">
+    <h2>GABARITO <b>OFICIAL</b></h2>
+    <p class="sub">${ev()}${dl?" · "+dl:""} · código da prova <b>${escH(S.codigo)}</b>.${CADS.length>1?" Confira primeiro a cor do caderno marcada no cartão-resposta.":""}</p>
+    <div class="gab-grade">`;
+  CADS.forEach((cad,ci)=>{
+    const itens = MONT[ci], cont = [0,0,0,0,0]; itens.forEach(it=>cont[it.certa]++);
+    h += `<div class="gab-cad"><h4 style="background:${cad.cor};color:${cad.txt}"><i style="background:${cad.cor};border-color:${cad.txt}"></i>${cad.n} · ${cad.nome}</h4>
+      <table>${itens.map(it=>`<tr><td>${String(it.num).padStart(2,"0")}</td><td>${LETRAS[it.certa]}</td></tr>`).join("")}</table>
+      <div class="dist">${LETRAS.map((l,i)=>`${l}:${cont[i]}`).join(" · ")}</div></div>`;
+  });
+  h += `</div><div class="com"><h2>GABARITO <b>COMENTADO</b></h2>
+    <p class="sub">Use na correção coletiva ou na EBD. Cada questão mostra o número e a letra correta em cada caderno.</p>`;
+  let areaAtual = -1;
+  KQ.forEach((q,qi)=>{
+    if(q.a!==areaAtual){ areaAtual=q.a; h+=`<div class="com-area">Área ${areaAtual+1} · ${AREAS[areaAtual].nome}</div>`; }
+    const map = CADS.map((cad,ci)=>{ const it = MONT[ci].find(x=>x.qi===qi);
+      return `<span><i style="background:${cad.cor}"></i>${cad.nome}: <b>${String(it.num).padStart(2,"0")} – ${LETRAS[it.certa]}</b></span>`; }).join("");
+    h += `<div class="com-item"><div class="map">${map}</div><div>
+      <div class="meta">${q.f}<span class="tag">${DIF[q.d]}</span></div>
+      <div class="resp">${q.c}</div><div>${q.r}</div></div></div>`;
+  });
+  return h + `</div></div>`;
+}
+
+function htmlGuia(){
+  const p = parseInt(S.participantes,10);
+  const porCad = p>0 ? Math.ceil(p*1.1/CADS.length) : 0;
+  return `<div class="folha guia" style="page:guia">
+    <h2>GUIA DO <b>APLICADOR</b></h2>
+    <p class="lead">${ev()}${dataLocal()?" · "+dataLocal():""}. Código da prova: <b>${escH(S.codigo)}</b> — guarde este código: com ele o site gera exatamente os mesmos cadernos e o mesmo gabarito.</p>
+    ${p>0?`<h3>Quanto imprimir</h3>
+    <div class="conta">${CADS.map(c=>`<div>Caderno ${c.nome}<b>${porCad}</b></div>`).join("")}</div>
+    <p style="font-size:9.5pt;margin:0">Para ${p} participantes, já com 10% de folga. Cartões-resposta: <b>${Math.ceil(p*1.1)}</b>. Gabarito: 1 por corretor (não deixe na sala de prova).</p>`:""}
+    <h3>Antes da prova</h3>
+    <ol>
+      <li>Imprima em A4, com “Gráficos de plano de fundo” ligado. Cada caderno tem capa + questões; o cartão-resposta é uma folha à parte.</li>
+      <li>Se puder, imprima a capa colorida. Em preto e branco, a cor ainda aparece escrita na capa e no topo de cada página.</li>
+      <li>Separe os cadernos em pilhas por cor e prepare canetas azuis ou pretas de reserva.</li>
+      <li>Combine com os fiscais: um a cada 20 participantes, mais ou menos.</li>
+    </ol>
+    <h3>Na sala</h3>
+    <ol>
+      ${CADS.length>1?`<li>Distribua as cores <b>alternando na fileira</b> (${CADS.map(c=>c.nome.toLowerCase()).join(", ")}…): quem está ao lado nunca tem o mesmo caderno.</li>
+      <li>Peça para todos marcarem a cor do caderno no cartão-resposta <b>antes</b> de começar. Confira passando pelas carteiras.</li>`:""}
+      <li>Leia as instruções da capa em voz alta e anote no quadro o horário de início e de término (${escH(S.duracao.trim()||"2 horas")}).</li>
+      <li>Avise quando faltarem 30 e 10 minutos.</li>
+      <li>Recolha só o cartão-resposta. O participante pode levar o caderno.</li>
+    </ol>
+    <h3>Correção</h3>
+    <ol>
+      <li>Separe os cartões por cor de caderno e use a coluna da cor certa no gabarito oficial.</li>
+      <li>Questão com duas marcas ou rasura não conta. Anote o total de acertos no quadro “uso do corretor”.</li>
+      <li>Sugestão de desempate: mais acertos na Área 5 (Doutrina e Vida Cristã); depois, na Área 4; depois, o mais novo.</li>
+      <li>O gabarito comentado serve para a correção coletiva no fim da prova ou numa aula da EBD.</li>
+    </ol>
+  </div>`;
+}
+
+/* =========================================================
+   TELAS DE CONFIGURAÇÃO (só na tela)
+   ========================================================= */
+function htmlPersonalizar(){
+  const i = (k,rot,ph,dica)=>`<label>${rot}<input type="text" data-k="${k}" value="${escH(S[k])}" placeholder="${escH(ph||"")}">${dica?`<small>${dica}</small>`:""}</label>`;
+  return `<div class="folha form">
+    <h2>MONTE O SEU <b>ENEM BÍBLICO</b></h2>
+    <p class="intro">Preencha os dados da sua cidade, coloque a logo do seu departamento e imprima. São ${NQ} questões em ${AREAS.length} áreas, com cadernos em cores diferentes para evitar cola, cartão-resposta e gabarito comentado. Tudo fica salvo neste navegador.</p>
+
+    <fieldset><legend>Evento</legend><div class="grade">
+      ${i("evento","Nome do evento","ENEM Bíblico 2026")}
+      ${i("org","Quem organiza","ex.: UMADEB · AD Mossoró","Aparece na capa, ao lado do nome do evento.")}
+      ${i("data","Data e horário","ex.: Domingo, 14/03 · 15h")}
+      ${i("local","Local","ex.: Templo Sede, Mossoró-RN")}
+      ${i("duracao","Tempo de prova","2 horas")}
+      ${i("saida","Tempo mínimo para sair","30 minutos","Deixe em branco se não houver.")}
+    </div></fieldset>
+
+    <fieldset><legend>Identidade visual</legend><div class="grade">
+      <div class="cheio"><label>Logo do departamento <small>PNG com fundo transparente fica melhor. A imagem fica só neste navegador.</small></label>
+        <div class="logo-linha" style="margin-top:2mm">
+          <div class="logo-prev ${S.topo==="escuro"?"escuro":""}">${S.logo?`<img src="${S.logo}" alt="">`:"sem logo"}</div>
+          <label class="btn sec" style="display:inline-block;cursor:pointer">Escolher imagem<input type="file" accept="image/png,image/jpeg,image/webp" id="logoArq" class="oculto"></label>
+          ${S.logo?`<button class="btn sec" data-acao="tiraLogo">Remover</button>`:""}
+        </div></div>
+      <label>Topo da capa<select data-k="topo"><option value="escuro" ${S.topo==="escuro"?"selected":""}>Preto (logo clara)</option><option value="claro" ${S.topo==="claro"?"selected":""}>Branco (logo escura)</option></select></label>
+      <label>Cor de destaque<span class="logo-linha"><input type="color" data-k="acento" value="${S.acento}"><button class="btn sec peq" data-acao="corPadrao">Voltar ao dourado</button></span></label>
+    </div></fieldset>
+
+    <fieldset><legend>Cadernos</legend><div class="grade">
+      <label>Quantos cadernos (cores)<select data-k="ncad">${[1,2,3,4].map(n=>`<option value="${n}" ${S.ncad===n?"selected":""}>${n} — ${CORES.slice(0,n).map(c=>c.nome).join(", ")}</option>`).join("")}</select>
+        <small>Com 2 ou mais, as questões e as letras mudam de lugar em cada cor.</small></label>
+      ${i("participantes","Participantes esperados","ex.: 80","Usado no guia para calcular quantas cópias imprimir.")}
+      <div class="cheio"><label>Código da prova</label>
+        <div class="codigo" style="margin-top:2mm"><output>${escH(S.codigo)}</output>
+          <button class="btn sec" data-acao="novoCodigo">Gerar outro código</button>
+          <button class="btn sec" data-acao="digitarCodigo">Digitar um código</button></div>
+        <p class="aviso">O código decide a ordem das questões e das letras. Cada líder recebe um código próprio, então o seu gabarito é diferente do de qualquer outra cidade. <b>Anote o código:</b> com ele você gera de novo os mesmos cadernos em outro computador. Depois de imprimir, não troque.</p></div>
+    </div></fieldset>
+
+    <fieldset><legend>Guardar e levar para outro computador</legend>
+      <div class="logo-linha">
+        <button class="btn" data-acao="exportar">Baixar arquivo de configuração</button>
+        <label class="btn sec" style="display:inline-block;cursor:pointer">Abrir arquivo<input type="file" accept="application/json,.json" id="cfgArq" class="oculto"></label>
+        <button class="btn sec" data-acao="zerar">Começar do zero</button>
+      </div>
+      <p class="aviso">O arquivo leva tudo: dados, logo, código e questões editadas. Mande para outro líder da sua equipe se ele for imprimir.</p>
+    </fieldset>
+
+    <fieldset><legend>Crédito</legend>
+      <label style="flex-direction:row;align-items:center;gap:2mm;font-weight:400"><input type="checkbox" data-k="credito" ${S.credito?"checked":""}> Mostrar na capa “Prova elaborada pela DJAD Patu”</label>
+    </fieldset>
+
+    <p class="intro" style="margin:0"><b>Próximo passo:</b> confira as questões na aba <b>Questões</b> (dá para ajustar o texto) e depois imprima cada caderno, o cartão-resposta, o gabarito e o guia — ou use <b>Imprimir tudo</b> e escolha “Salvar como PDF” para mandar para a gráfica.</p>
+  </div>`;
+}
+
+function htmlEditor(){
+  let h = `<div class="folha"><h2 class="ed-tit">AS <b>QUESTÕES</b></h2>
+    <p class="ed-sub">Você pode ajustar o texto de qualquer questão: trocar uma palavra, atualizar um exemplo, corrigir algo. Mantenha a resposta certa no campo verde e as quatro erradas parecidas com ela em tamanho e estilo, senão a certa fica óbvia. Para negrito, escreva <b>**assim**</b>. O número de questões é fixo em ${NQ}, porque o cartão-resposta e o gabarito dependem disso.</p>`;
+  let area = -1;
+  Q.forEach((_,i)=>{
+    const q = questao(i), ed = EDITS[i];
+    if(q.a!==area){ area=q.a; h+=`<div class="ed-area">Área ${area+1} · ${AREAS[area].nome}</div>`; }
+    const val = k=> ed && ed[k]!==undefined ? ed[k] : paraTexto(k[0]==="w" ? Q[i].w[+k[1]] : Q[i][k]);
+    const ta = (k,rot,cls="")=>`<label class="${cls}">${rot}<textarea data-q="${i}" data-c="${k}" rows="2">${escH(val(k))}</textarea></label>`;
+    h += `<details class="ed ${ed?"mudou":""}" data-i="${i}"><summary><span class="n">${String(i+1).padStart(2,"0")}</span>
+      <span>${(t=>escH(t.slice(0,140))+(t.length>140?"…":""))(paraTexto(q.e).replace(/\*\*/g,"").replace(/\n/g," "))}</span>
+      <span class="st">${ed?"editada":DIF[q.d]}</span></summary>
+      <div class="corpo">
+        <div class="dupla"><label>Referência<input data-q="${i}" data-c="f" value="${escH(val("f"))}"></label>${ta("t","Texto-base (opcional)")}</div>
+        ${ta("e","Enunciado")}
+        ${ta("c","Resposta certa","certa")}
+        ${[0,1,2,3].map(j=>ta("w"+j,`Errada ${j+1}`)).join("")}
+        ${ta("r","Comentário (vai no gabarito comentado)")}
+        <div class="bts">${ed?`<button class="btn sec peq" data-acao="restaurar" data-i="${i}">Voltar ao texto original</button>`:""}<span class="erro"></span></div>
+      </div></details>`;
+  });
+  return h + `</div>`;
+}
+
+/* =========================================================
+   ABAS E AÇÕES
+   ========================================================= */
+let atual = "config", tudo = false, abertos = new Set();
+function vistas(){
+  return [
+    {id:"config", rotulo:"1 · Personalizar", tela:true, html:htmlPersonalizar},
+    {id:"questoes", rotulo:"2 · Questões", tela:true, html:htmlEditor},
+    {sep:true},
+    ...CADS.map((cad,ci)=>({id:"cad"+cad.n, rotulo:`Caderno ${cad.nome}`, cor:cad.cor, html:()=>htmlCaderno(ci)})),
+    {id:"cartao", rotulo:"Cartão-resposta", html:htmlCartao},
+    {id:"gab", rotulo:"Gabarito", html:htmlGabaritos},
+    {id:"guia", rotulo:"Guia do aplicador", html:htmlGuia}
+  ];
+}
+function estilosPagina(){
+  const nome = ev().replace(/"/g,"'");
+  let css = "";
+  CADS.forEach(cad=>{
+    css += `@page cad${cad.n}{ @top-left{content:"${nome}";font:600 8pt Inter,sans-serif;color:#666}
+      @top-right{content:"CADERNO ${cad.n} · ${cad.nome.toUpperCase()}";font:800 8pt Inter,sans-serif;color:#000}
+      @bottom-center{content:"Página " counter(page);font:8pt Inter,sans-serif;color:#666} }
+      @page cad${cad.n}:first{ @top-left{content:none} @top-right{content:none} }\n`;
+  });
+  css += `@page gab{ @bottom-center{content:"Gabarito · página " counter(page);font:8pt Inter,sans-serif;color:#666} }`;
+  $("#paginas").textContent = css;
+}
+function render(){
+  montar(); aplicaCores(); estilosPagina();
+  const V = vistas();
+  if(!V.some(v=>v.id===atual)) atual = "config";
+  const mostra = v=> tudo ? !v.tela : v.id===atual;
+  $("#folhas").innerHTML = V.filter(v=>!v.sep).map(v=>`<section class="vista ${mostra(v)?"ativa":""}" id="v-${v.id}">${mostra(v)?v.html():""}</section>`).join("");
+  $("#abas").innerHTML = V.map(v=>v.sep?`<span class="sep"></span>`:`<button aria-pressed="${v.id===atual}" data-v="${v.id}">${v.cor?`<span class="bola" style="background:${v.cor}"></span>`:""}${v.rotulo}</button>`).join("");
+  const naTela = V.find(v=>v.id===atual)?.tela;
+  $("#acoes").innerHTML = (naTela?"":`<button class="btn" data-acao="imprimir">Imprimir esta aba</button>`)
+    + `<button class="btn ${naTela?"":"sec"}" data-acao="tudo">Imprimir tudo (${CADS.length} caderno${CADS.length>1?"s":""} + cartão + gabarito + guia)</button>`;
+  document.querySelectorAll("#v-questoes details").forEach(d=>{ if(abertos.has(d.dataset.i)) d.open = true; });
+}
+function trocaAba(id){ atual = id; salvar(); render(); window.scrollTo(0,0); }
+
+document.addEventListener("click", e=>{
+  const ab = e.target.closest("#abas button"); if(ab) return trocaAba(ab.dataset.v);
+  const b = e.target.closest("[data-acao]"); if(!b) return;
+  const a = b.dataset.acao;
+  if(a==="imprimir") return window.print();
+  if(a==="tudo"){ tudo = true; render(); setTimeout(()=>window.print(), 400); return; }
+  if(a==="novoCodigo"){ if(!confirm("Gerar outro código muda a ordem de todas as questões e o gabarito. Se você já imprimiu, não troque. Continuar?")) return; S.codigo = novoCodigo(); }
+  if(a==="digitarCodigo"){ const c = (prompt("Digite o código da prova (letras e números):", S.codigo)||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12); if(!c) return; S.codigo = c; }
+  if(a==="tiraLogo") S.logo = "";
+  if(a==="corPadrao") S.acento = PADRAO.acento;
+  if(a==="restaurar"){ delete EDITS[b.dataset.i]; }
+  if(a==="exportar"){
+    const blob = new Blob([JSON.stringify({tipo:"enem-biblico-kit", v:1, cfg:S, edits:EDITS}, null, 1)], {type:"application/json"});
+    const l = document.createElement("a"); l.href = URL.createObjectURL(blob);
+    l.download = `enem-biblico-${S.codigo}.json`; l.click(); setTimeout(()=>URL.revokeObjectURL(l.href), 2000); return;
+  }
+  if(a==="zerar"){ if(!confirm("Apagar tudo o que foi personalizado neste navegador (dados, logo, código e questões editadas)?")) return;
+    S = {...PADRAO, codigo:novoCodigo()}; EDITS = {}; }
+  e.preventDefault(); salvar(); render();
+});
+window.addEventListener("afterprint", ()=>{ if(tudo){ tudo = false; render(); } });
+
+// campos da personalização
+let tmr;
+document.addEventListener("input", e=>{
+  const el = e.target;
+  if(el.dataset.k){
+    const k = el.dataset.k;
+    S[k] = el.type==="checkbox" ? el.checked : (k==="ncad" ? +el.value : el.value);
+    salvar();
+    if(el.tagName==="SELECT" || el.type==="checkbox" || el.type==="color") render(); // muda a própria tela
+    return;
+  }
+  if(el.dataset.q!==undefined){ // edição de questão: grava sem redesenhar (não perde o cursor)
+    const i = el.dataset.q, c = el.dataset.c;
+    EDITS[i] = EDITS[i] || {};
+    EDITS[i][c] = el.value;
+    const d = el.closest("details"); d.classList.add("mudou"); d.querySelector(".st").textContent = "editada";
+    const q = questao(+i), alts = [q.c, ...q.w].map(x=>paraTexto(x).trim().toLowerCase());
+    d.querySelector(".erro").textContent = alts.some(x=>!x) ? "Nenhuma alternativa pode ficar vazia."
+      : new Set(alts).size<5 ? "Há alternativas repetidas." : "";
+    clearTimeout(tmr); tmr = setTimeout(salvar, 400);
+  }
+});
+document.addEventListener("toggle", e=>{
+  const d = e.target; if(!d.matches?.("#v-questoes details")) return;
+  d.open ? abertos.add(d.dataset.i) : abertos.delete(d.dataset.i);
+}, true);
+
+// arquivos: logo e configuração
+document.addEventListener("change", async e=>{
+  if(e.target.id==="logoArq" && e.target.files[0]){
+    S.logo = await reduzLogo(e.target.files[0]); salvar(); render();
+  }
+  if(e.target.id==="cfgArq" && e.target.files[0]){
+    try{
+      const g = JSON.parse(await e.target.files[0].text());
+      if(g.tipo!=="enem-biblico-kit") throw 0;
+      S = limpaCfg(g.cfg||{}); if(!S.codigo) S.codigo = novoCodigo();
+      EDITS = limpaEdits(g.edits||{}); salvar(); render();
+      alert("Configuração aberta. Código da prova: "+S.codigo);
+    }catch(_){ alert("Esse arquivo não é uma configuração do ENEM Bíblico."); }
+  }
+});
+function reduzLogo(arq){
+  return new Promise((ok,erro)=>{
+    const img = new Image(), url = URL.createObjectURL(arq);
+    img.onload = ()=>{
+      const k = Math.min(1, 700/Math.max(img.width,img.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
+      ok(cv.toDataURL("image/png"));
+    };
+    img.onerror = ()=>{ alert("Não consegui abrir essa imagem."); erro(); };
+    img.src = url;
+  });
+}
+
+try{ const g = JSON.parse(localStorage.getItem(LS)||"null"); if(g?.aba) atual = g.aba; }catch(e){}
+{ const h = location.hash.slice(1); if(h) atual = h; }
+salvar(); render();
+</script>
+</body>
+</html>
