@@ -129,20 +129,26 @@ td a { color: var(--gold); text-decoration: none; }
 
     <section class="card">
       <h2>Kit do líder · outras cidades</h2>
-      <p class="muted" style="margin:0 0 12px">Quem imprimiu a prova ou baixou a configuração em <a href="enem-biblico" target="_blank" style="color:var(--gold)">adpatu.com.br/enem-biblico</a>. Cada linha é uma prova (um código); toque para ver os detalhes.</p>
+      <p class="muted" style="margin:0 0 12px">Quem abriu, preencheu ou imprimiu a prova em <a href="enem-biblico" target="_blank" style="color:var(--gold)">adpatu.com.br/enem-biblico</a>. Cada linha é uma pessoa/prova (um código, um navegador); toque para ver os detalhes.</p>
       <div class="kpis" style="margin-bottom:12px">
-        <div class="kpi hl"><b id="kKitCid">0</b><span>cidades</span></div>
-        <div class="kpi"><b id="kKitProv">0</b><span>provas (códigos)</span></div>
-        <div class="kpi"><b id="kKitPart">0</b><span>participantes previstos</span></div>
+        <div class="kpi"><b id="kKitEnt">0</b><span>entraram</span></div>
+        <div class="kpi"><b id="kKitPre">0</b><span>preencheram</span></div>
+        <div class="kpi hl"><b id="kKitImp">0</b><span>imprimiram</span></div>
+        <div class="kpi"><b id="kKitCid">0</b><span>cidades</span></div>
+        <div class="kpi"><b id="kKitPart">0</b><span>participantes previstos (de quem imprimiu)</span></div>
       </div>
-      <div class="toolbar"><button class="btn" id="btnKitCsv">Baixar planilha (CSV)</button></div>
+      <div class="toolbar">
+        <select id="kitFiltro" style="background:#121110;color:#eee;border:1px solid var(--line);border-radius:8px;padding:8px">
+          <option value="">Todos</option><option value="imprimiu">Só quem imprimiu</option><option value="preencheu">Preencheu e não imprimiu</option><option value="entrou">Só entrou</option>
+        </select>
+        <button class="btn" id="btnKitCsv">Baixar planilha (CSV)</button></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Último uso</th><th>Cidade</th><th>Organização</th><th>Evento</th><th>Data e local</th><th>Cad.</th><th>Part.</th><th>Impressões</th></tr></thead>
+          <thead><tr><th>Último uso</th><th>Etapa</th><th>Cidade</th><th>Organização</th><th>Evento</th><th>Data e local</th><th>Cad.</th><th>Part.</th><th>Impressões</th></tr></thead>
           <tbody id="kitLista"></tbody>
         </table>
       </div>
-      <p class="muted" id="kitVazio">Ninguém imprimiu pelo kit ainda.</p>
+      <p class="muted" id="kitVazio">Ninguém usou o kit ainda.</p>
       <div id="kitDet"></div>
     </section>
 
@@ -224,33 +230,46 @@ function listenKit() {
     });
     KIT = Object.values(grupos).map(g => {
       g.usos.sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0));
-      return { ...g, ult: g.usos[0], prim: g.usos[g.usos.length - 1] };
-    }).sort((a, b) => (b.ult.criadoEm?.toMillis?.() || 0) - (a.ult.criadoEm?.toMillis?.() || 0));
+      const temDados = x => (x.cidade || x.org || '').trim();
+      const imp = g.usos.filter(x => x.acao === 'imprimir' || x.acao === 'tudo').length;
+      const etapa = imp || g.usos.some(x => x.acao === 'config') ? 'imprimiu' : g.usos.some(temDados) ? 'preencheu' : 'entrou';
+      return { ...g, imp, etapa, ultTs: g.usos[0], u: g.usos.find(temDados) || g.usos[0], prim: g.usos[g.usos.length - 1],
+        visitas: g.usos.filter(x => x.acao === 'visita').length };
+    }).sort((a, b) => (b.ultTs.criadoEm?.toMillis?.() || 0) - (a.ultTs.criadoEm?.toMillis?.() || 0));
     renderKit();
   }, e => { console.error(e); $('#kitVazio').textContent = 'Sem permissão para ler os registros do kit.'; });
 }
-const ACAO = { imprimir: 'imprimiu uma aba', tudo: 'imprimiu tudo', config: 'baixou a configuração' };
+const ACAO = { visita: 'abriu o kit', preencheu: 'preencheu os dados', imprimir: 'imprimiu uma aba', tudo: 'imprimiu tudo', config: 'baixou a configuração' };
 const ABA = { cad1: 'caderno Azul', cad2: 'caderno Amarelo', cad3: 'caderno Rosa', cad4: 'caderno Branco', cartao: 'cartão-resposta', gab: 'gabarito', guia: 'guia do aplicador' };
+const ETAPA = { entrou: ['só entrou', 'var(--muted)'], preencheu: ['preencheu', '#e8c36a'], imprimiu: ['imprimiu', '#7fd39a'] };
 const normCid = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+let KIT_VIS = [];
 function renderKit() {
-  $('#kitVazio').hidden = KIT.length > 0;
-  $('#kKitProv').textContent = KIT.length;
-  $('#kKitCid').textContent = new Set(KIT.map(g => normCid(g.ult.cidade)).filter(Boolean)).size;
-  $('#kKitPart').textContent = KIT.reduce((s, g) => s + (parseInt(g.ult.participantes, 10) || 0), 0);
-  $('#kitLista').innerHTML = KIT.map((g, i) => {
-    const u = g.ult, imp = g.usos.filter(x => x.acao !== 'config').length;
+  const imp = KIT.filter(g => g.etapa === 'imprimiu');
+  $('#kKitEnt').textContent = KIT.length;
+  $('#kKitPre').textContent = KIT.filter(g => g.etapa !== 'entrou').length;
+  $('#kKitImp').textContent = imp.length;
+  $('#kKitCid').textContent = new Set(KIT.map(g => normCid(g.u.cidade)).filter(Boolean)).size;
+  $('#kKitPart').textContent = imp.reduce((s, g) => s + (parseInt(g.u.participantes, 10) || 0), 0);
+  const f = $('#kitFiltro').value;
+  KIT_VIS = KIT.filter(g => !f || g.etapa === f);
+  $('#kitVazio').hidden = KIT_VIS.length > 0;
+  $('#kitLista').innerHTML = KIT_VIS.map((g, i) => {
+    const u = g.u, et = ETAPA[g.etapa];
     return `<tr data-kit="${i}" style="cursor:pointer">
-      <td>${fmtDt(u.criadoEm)}</td>
+      <td>${fmtDt(g.ultTs.criadoEm)}</td>
+      <td style="color:${et[1]};font-weight:700">${et[0]}</td>
       <td><b>${esc(u.cidade) || '<span class="muted">não informou</span>'}</b></td>
       <td>${u.logoMini ? `<img src="${esc(u.logoMini)}" alt="" style="height:22px;vertical-align:middle;margin-right:6px">` : ''}${esc(u.org)}</td>
       <td>${esc(u.evento)}</td>
       <td>${esc([u.data, u.local].filter(Boolean).join(' · '))}</td>
-      <td>${u.ncad}</td><td>${esc(u.participantes)}</td><td>${imp}</td></tr>`;
+      <td>${u.ncad}</td><td>${esc(u.participantes)}</td><td>${g.imp}</td></tr>`;
   }).join('');
 }
+$('#kitFiltro').onchange = () => { $('#kitDet').innerHTML = ''; renderKit(); };
 $('#kitLista').onclick = e => {
   const tr = e.target.closest('tr[data-kit]'); if (!tr) return;
-  const g = KIT[+tr.dataset.kit], u = g.ult;
+  const g = KIT_VIS[+tr.dataset.kit], u = g.u;
   const linha = (k, v) => v ? `<div style="display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)"><span class="muted" style="min-width:150px">${k}</span><span>${v}</span></div>` : '';
   $('#kitDet').innerHTML = `<div class="card" style="margin:14px 0 0;background:#121110">
     <h2>${esc(u.cidade || 'Cidade não informada')} · código ${esc(g.codigo)}</h2>
@@ -261,17 +280,17 @@ $('#kitLista').onclick = e => {
     ${linha('Participantes previstos', esc(u.participantes))}
     ${linha('Visual', `topo ${u.topo === 'claro' ? 'branco' : 'preto'} · cor <span style="display:inline-block;width:12px;height:12px;background:${esc(u.acento)};vertical-align:middle"></span> ${esc(u.acento)} · ${u.logo ? 'com logo' : 'sem logo'} · crédito DJAD ${u.credito ? 'aparece' : 'retirado'}`)}
     ${linha('Questões editadas', u.editadas?.length ? u.editadas.map(n => String(n + 1).padStart(2, '0')).join(', ') : 'nenhuma')}
-    ${linha('Primeiro uso', fmtDt(g.prim.criadoEm))}
+    ${linha('Etapa', ETAPA[g.etapa][0])}${linha('Primeiro acesso', fmtDt(g.prim.criadoEm))}${linha('Dias em que abriu', g.visitas || '')}
     <p class="muted" style="margin:12px 0 4px">Histórico</p>
     ${g.usos.map(x => `<div style="font-size:13px;padding:2px 0">${fmtDt(x.criadoEm)} — ${ACAO[x.acao] || x.acao}${x.acao === 'imprimir' && ABA[x.aba] ? ` (${ABA[x.aba]})` : ''}</div>`).join('')}
   </div>`;
   $('#kitDet').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 };
 $('#btnKitCsv').onclick = () => {
-  const head = ['Último uso', 'Primeiro uso', 'Cidade', 'Organização', 'Evento', 'Data', 'Local', 'Cadernos', 'Participantes', 'Impressões', 'Questões editadas', 'Código'];
+  const head = ['Último uso', 'Primeiro uso', 'Etapa', 'Cidade', 'Organização', 'Evento', 'Data', 'Local', 'Cadernos', 'Participantes', 'Impressões', 'Questões editadas', 'Código'];
   const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = KIT.map(g => { const u = g.ult; return [fmtDt(u.criadoEm), fmtDt(g.prim.criadoEm), u.cidade, u.org, u.evento, u.data, u.local, u.ncad, u.participantes,
-    g.usos.filter(x => x.acao !== 'config').length, (u.editadas || []).map(n => n + 1).join(' '), g.codigo].map(cell).join(';'); });
+  const lines = KIT.map(g => { const u = g.u; return [fmtDt(g.ultTs.criadoEm), fmtDt(g.prim.criadoEm), ETAPA[g.etapa][0], u.cidade, u.org, u.evento, u.data, u.local, u.ncad, u.participantes,
+    g.imp, (u.editadas || []).map(n => n + 1).join(' '), g.codigo].map(cell).join(';'); });
   const blob = new Blob(['\ufeff' + [head.map(cell).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'enem-kit-cidades.csv';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

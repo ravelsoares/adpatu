@@ -100,7 +100,7 @@ service cloud.firestore {
     match /enem-kit-usos/{id} {
       allow create: if request.resource.data.keys().hasOnly(['acao', 'aba', 'cidade', 'evento', 'org', 'data', 'local',
             'duracao', 'saida', 'participantes', 'codigo', 'ncad', 'topo', 'acento', 'credito', 'logo', 'logoMini', 'editadas', 'criadoEm'])
-        && request.resource.data.acao in ['imprimir', 'tudo', 'config']
+        && request.resource.data.acao in ['visita', 'preencheu', 'imprimir', 'tudo', 'config']
         && kitTxt(request.resource.data, 'aba') && kitTxt(request.resource.data, 'cidade')
         && kitTxt(request.resource.data, 'evento') && kitTxt(request.resource.data, 'org')
         && kitTxt(request.resource.data, 'data') && kitTxt(request.resource.data, 'local')

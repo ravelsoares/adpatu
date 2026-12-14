@@ -262,7 +262,7 @@ function miniLogo(src){
   });
 }
 function registrar(acao){
-  if(!S.cidade.trim()){
+  if(["imprimir","tudo","config"].includes(acao) && !S.cidade.trim()){
     const c = prompt("De qual cidade é esta aplicação da prova? (ex.: Patu-RN)");
     if(c && c.trim()){ S.cidade = c.trim().slice(0,120); salvar(); }
   }
@@ -565,7 +565,7 @@ function htmlPersonalizar(){
     </fieldset>
 
     <p class="intro" style="margin:0"><b>Próximo passo:</b> confira as questões na aba <b>Questões</b> (dá para ajustar o texto) e depois imprima cada caderno, o cartão-resposta, o gabarito e o guia — ou use <b>Imprimir tudo</b> e escolha “Salvar como PDF” para mandar para a gráfica.</p>
-    <p class="aviso">Ao imprimir ou baixar a configuração, a cidade, os dados do evento e uma miniatura da logo são enviados à DJAD Patu, para sabermos onde a prova está sendo aplicada. As questões editadas não são enviadas, só quais foram mudadas.</p>
+    <p class="aviso">Quando você abre esta página, preenche os dados, imprime ou baixa a configuração, a cidade, os dados do evento e uma miniatura da logo são enviados à DJAD Patu, para sabermos onde a prova está sendo aplicada. As questões editadas não são enviadas, só quais foram mudadas.</p>
   </div>`;
 }
 
@@ -658,7 +658,14 @@ document.addEventListener("click", e=>{
 window.addEventListener("afterprint", ()=>{ if(tudo){ tudo = false; render(); } });
 
 // campos da personalização
-let tmr;
+let tmr, tmrPre;
+/* preencheu: grava 5 s depois que a pessoa para de digitar, só se algo mudou desde o último envio */
+function registraPreenchimento(){
+  const chave = ["cidade","org","evento","local","data","participantes"].map(k=>String(S[k]||"").trim()).join("|");
+  if(!S.cidade.trim() && !S.org.trim()) return;
+  try{ if(localStorage.getItem("enemKitPreench")===S.codigo+"|"+chave) return; localStorage.setItem("enemKitPreench", S.codigo+"|"+chave); }catch(e){}
+  registrar("preencheu");
+}
 document.addEventListener("input", e=>{
   const el = e.target;
   if(el.dataset.k){
@@ -666,6 +673,7 @@ document.addEventListener("input", e=>{
     S[k] = el.type==="checkbox" ? el.checked : (k==="ncad" ? +el.value : el.value);
     salvar();
     if(el.tagName==="SELECT" || el.type==="checkbox" || el.type==="color") render(); // muda a própria tela
+    if(["cidade","org","evento","local","data","participantes"].includes(k)){ clearTimeout(tmrPre); tmrPre = setTimeout(registraPreenchimento, 5000); }
     return;
   }
   if(el.dataset.q!==undefined){ // edição de questão: grava sem redesenhar (não perde o cursor)
@@ -716,6 +724,10 @@ function reduzLogo(arq){
 try{ const g = JSON.parse(localStorage.getItem(LS)||"null"); if(g?.aba) atual = g.aba; }catch(e){}
 { const h = location.hash.slice(1); if(h) atual = h; }
 salvar(); render();
+
+/* entrou: no máximo um registro por dia neste navegador */
+{ const hoje = new Date().toISOString().slice(0,10);
+  try{ if(localStorage.getItem("enemKitVisita")!==hoje){ localStorage.setItem("enemKitVisita", hoje); registrar("visita"); } }catch(e){} }
 </script>
 </body>
 </html>
