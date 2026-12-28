@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol!=="file:")document.write('<base href="/">')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marca-páginas DJAD 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Playfair+Display:ital,wght@0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Folha A4 com 8 marca-páginas de 48 × 135 mm (4 colunas × 2 linhas), linhas de corte compartilhadas.
+   Verso igual em todos ("Parei aqui"), então casa com a frente em qualquer impressão frente e verso. */
+:root{ --ouro:#CAAB5B; --ouro-claro:#E9D49A; --preto:#0b0a08; --creme:#f7f1e3; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2a2a;font-family:Montserrat,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+.barra{position:sticky;top:0;z-index:5;background:var(--preto);color:#eee;padding:10px 14px;border-bottom:2px solid var(--ouro);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.barra b{font-weight:900;letter-spacing:.06em;margin-right:6px}
+.barra b span{color:var(--ouro)}
+.barra button{font:700 13px Montserrat,sans-serif;border:1px solid #555;background:#1b1b1b;color:#ddd;padding:7px 11px;cursor:pointer}
+.barra button[aria-pressed="true"]{background:var(--ouro);border-color:var(--ouro);color:#000}
+.barra .imp{background:var(--ouro);color:#000;border-color:var(--ouro);margin-left:auto}
+.barra small{color:#999;width:100%}
+
+.folha{width:210mm;height:297mm;margin:20px auto;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 30px rgba(0,0,0,.4)}
+.grade{display:grid;grid-template-columns:repeat(4,48mm);grid-template-rows:repeat(2,135mm);outline:.2mm dashed #999}
+.mp{position:relative;overflow:hidden;width:48mm;height:135mm;border-right:.2mm dashed #999;border-bottom:.2mm dashed #999;background:var(--preto);color:var(--creme)}
+.mp:nth-child(4n){border-right:0}
+.mp:nth-child(n+5){border-bottom:0}
+
+/* ---------- frente ---------- */
+.aneis{position:absolute;width:70mm;height:70mm;border-radius:50%;
+  background:repeating-radial-gradient(circle, transparent 0 2.6mm, rgba(202,171,91,.33) 2.6mm 2.85mm);
+  -webkit-mask:radial-gradient(circle, #000 0 34.8mm, transparent 35mm); mask:radial-gradient(circle, #000 0 34.8mm, transparent 35mm)}
+.aneis.a1{top:-30mm;right:-34mm}
+.aneis.a2{bottom:-38mm;left:-36mm}
+.furo{position:absolute;top:6mm;left:50%;width:4mm;height:4mm;margin-left:-2mm;border-radius:50%;border:.3mm solid var(--ouro)}
+.conteudo{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:14mm 5mm 7mm;text-align:center}
+.logo{width:17mm;height:auto}
+.ano{font-weight:900;font-size:30pt;line-height:.9;letter-spacing:-.02em;color:var(--ouro);margin-top:3mm}
+.lema{font-weight:800;font-size:5.2pt;letter-spacing:.2em;white-space:nowrap;text-transform:uppercase;color:var(--creme);margin-top:1.6mm;padding-left:.2em}
+.estrelas{color:var(--ouro);font-size:6pt;letter-spacing:1.2mm;margin:4mm 0 0;padding-left:1.2mm}
+.verso{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.5mm;padding:2mm 0}
+.verso q{font-family:"Playfair Display",serif;font-style:italic;font-size:10.2pt;line-height:1.32;quotes:"“" "”";color:var(--creme)}
+.verso cite{font-style:normal;font-weight:800;font-size:6.4pt;letter-spacing:.18em;text-transform:uppercase;color:var(--ouro)}
+.fio{width:10mm;height:.35mm;background:var(--ouro);margin:0 auto}
+.rodape{font-weight:800;font-size:5.6pt;letter-spacing:.24em;color:var(--ouro);padding-left:.24em}
+
+/* versão clara (gasta menos tinta) */
+.claro .mp{background:#fff;color:#111}
+.claro .verso q,.claro .lema{color:#111}
+.claro .ano{color:#9A7B2E}
+.claro .aneis{background:repeating-radial-gradient(circle, transparent 0 2.6mm, rgba(154,123,46,.35) 2.6mm 2.85mm)}
+.claro .verso cite,.claro .rodape,.claro .estrelas{color:#9A7B2E}
+.claro .fio{background:#9A7B2E}
+.claro .furo{border-color:#9A7B2E}
+
+/* ---------- verso ---------- */
+.tras .conteudo{padding:14mm 5mm 7mm;justify-content:flex-start}
+.tras h3{margin:3mm 0 0;font-weight:900;font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.tras .sub{font-family:"Playfair Display",serif;font-style:italic;font-size:8pt;color:var(--creme);margin:1.5mm 0 4mm}
+.claro .tras .sub{color:#333}
+.claro .tras h3{color:#9A7B2E}
+.linhas{width:100%;display:flex;flex-direction:column;gap:0}
+.linhas div{display:flex;justify-content:space-between;align-items:flex-end;height:7.6mm;border-bottom:.25mm solid rgba(202,171,91,.55);font-size:5.4pt;font-weight:800;letter-spacing:.12em;color:rgba(247,241,227,.6);text-transform:uppercase;padding-bottom:.8mm}
+.claro .linhas div{border-bottom-color:rgba(154,123,46,.6);color:#888}
+.tras .rodape{margin-top:auto}
+
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .barra{display:none}
+  .folha{margin:0;box-shadow:none;break-after:page}
+  .folha:last-child{break-after:auto}
+  .folha.oculta{display:none}
+}
+@media screen and (max-width:860px){ .folha{zoom:.45} }
+</style>
+</head>
+<body>
+<div class="barra">
+  <b>MARCA-PÁGINAS <span>DJAD 2026</span></b>
+  <button data-tema="escuro" aria-pressed="true">Fundo preto</button>
+  <button data-tema="claro" aria-pressed="false">Fundo branco (menos tinta)</button>
+  <button data-verso aria-pressed="true">Com verso</button>
+  <button class="imp" onclick="window.print()">Imprimir / salvar PDF</button>
+  <small>A4, margens “Nenhuma”, com “Gráficos de plano de fundo”. Com verso: imprima frente e verso virando pela borda longa. Recorte nas linhas tracejadas.</small>
+</div>
+
+<div class="folha" id="frente"><div class="grade"></div></div>
+<div class="folha tras" id="tras"><div class="grade"></div></div>
+
+<script>
+const VERSOS = [
+  ["Lâmpada para os meus pés é tua palavra e luz para o meu caminho.", "Salmos 119.105"],
+  ["Escondi a tua palavra no meu coração, para eu não pecar contra ti.", "Salmos 119.11"],
+  ["Nem só de pão viverá o homem, mas de toda a palavra que sai da boca de Deus.", "Mateus 4.4"],
+  ["Seca-se a erva, e caem as flores, mas a palavra de nosso Deus subsiste eternamente.", "Isaías 40.8"],
+  ["Examinais as Escrituras, porque vós cuidais ter nelas a vida eterna, e são elas que de mim testificam.", "João 5.39"],
+  ["Desvenda os meus olhos, para que veja as maravilhas da tua lei.", "Salmos 119.18"],
+  ["Toda Escritura divinamente inspirada é proveitosa para ensinar, para redarguir, para corrigir, para instruir em justiça.", "2 Timóteo 3.16"],
+  ["Não se aparte da tua boca o livro desta Lei; antes, medita nele dia e noite.", "Josué 1.8"]
+];
+const LOGO = { escuro:"images/djad/djad-fundo-escuro.png", claro:"images/djad/djad-fundo-claro.png" };
+let tema = "escuro", comVerso = true;
+
+function frente(v){
+  return `<div class="mp"><div class="aneis a1"></div><div class="aneis a2"></div><div class="furo"></div>
+    <div class="conteudo">
+      <img class="logo" src="${LOGO[tema]}" alt="DJAD Patu">
+      <div class="ano">2026</div><div class="lema">Departamento de Jovens</div>
+      <div class="estrelas">✦✦✦✦✦</div>
+      <div class="verso"><q>${v[0]}</q><div class="fio"></div><cite>${v[1]}</cite></div>
+      <div class="rodape">@DJADPATU</div>
+    </div></div>`;
+}
+function tras(){
+  const l = ["Livro","Capítulo","Livro","Capítulo","Livro","Capítulo","Livro","Capítulo","Livro","Capítulo","Livro","Capítulo"];
+  return `<div class="mp"><div class="aneis a1"></div><div class="furo"></div>
+    <div class="conteudo">
+      <h3>Parei aqui</h3><div class="sub">Um capítulo por dia</div>
+      <div class="linhas">${l.map((t,i)=>`<div><span>${t}</span><span>${i%2? "" : "__/__"}</span></div>`).join("")}</div>
+      <div class="rodape">DJAD PATU · 2026</div>
+    </div></div>`;
+}
+function render(){
+  document.body.classList.toggle("claro", tema==="claro");
+  document.querySelector("#frente .grade").innerHTML = VERSOS.map(frente).join("");
+  document.querySelector("#tras .grade").innerHTML = VERSOS.map(()=>tras()).join("");
+  document.querySelector("#tras").classList.toggle("oculta", !comVerso);
+  document.querySelector("#tras").style.display = comVerso ? "" : "none";
+  document.querySelectorAll("[data-tema]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.tema===tema));
+  document.querySelector("[data-verso]").setAttribute("aria-pressed", comVerso);
+}
+document.querySelectorAll("[data-tema]").forEach(b=>b.onclick=()=>{ tema=b.dataset.tema; render(); });
+document.querySelector("[data-verso]").onclick=()=>{ comVerso=!comVerso; render(); };
+{ const p = new URLSearchParams(location.search); if(p.get("tema")==="claro") tema="claro"; if(p.get("verso")==="0") comVerso=false; }
+render();
+</script>
+</body>
+</html>
