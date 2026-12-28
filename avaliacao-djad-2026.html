@@ -17,7 +17,8 @@ body{background:#2a2a2a;font-family:Montserrat,sans-serif;color:var(--preto);-we
 .barra{position:sticky;top:0;z-index:5;background:var(--preto);color:#eee;padding:10px 14px;border-bottom:2px solid var(--ouro-vivo);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .barra b{font-weight:900;letter-spacing:.06em}
 .barra b span{color:var(--ouro-vivo)}
-.barra button{margin-left:auto;font:700 13px Montserrat,sans-serif;background:var(--ouro-vivo);border:0;color:#000;padding:8px 13px;cursor:pointer}
+.barra button[aria-pressed="false"]{background:#1b1b1b;color:#ddd;border:1px solid #555}
+.barra button{font:700 13px Montserrat,sans-serif;background:var(--ouro-vivo);border:0;color:#000;padding:8px 13px;cursor:pointer}
 .barra small{color:#999;width:100%}
 
 .folha{width:210mm;height:297mm;margin:20px auto;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column}
@@ -60,6 +61,33 @@ body{background:#2a2a2a;font-family:Montserrat,sans-serif;color:var(--preto);-we
 .base .anon{font-family:"Playfair Display",serif;font-style:italic;color:#444;font-size:8.4pt}
 
 @page{size:A4;margin:0}
+/* ---------- 4 por folha: fichas A6 em pé (105 × 148,5 mm) ---------- */
+.q4{display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm}
+.q4 .ficha{height:148.5mm;width:105mm;padding:6.5mm 6.5mm 5mm}
+.q4 .ficha+.ficha{border-top:0}
+.q4 .ficha+.ficha::before{display:none}
+.q4 .ficha:nth-child(odd){border-right:.25mm dashed #999}
+.q4 .ficha:nth-child(-n+2){border-bottom:.25mm dashed #999}
+.q4 .aneis{top:-26mm;right:-26mm;width:56mm;height:56mm;-webkit-mask:radial-gradient(circle,#000 0 27.8mm,transparent 28mm);mask:radial-gradient(circle,#000 0 27.8mm,transparent 28mm)}
+.q4 .topo{gap:3mm;flex-wrap:wrap}
+.q4 .topo img{height:12mm}
+.q4 .kicker{font-size:5.6pt;letter-spacing:.24em}
+.q4 .titulo{font-size:14.5pt}
+.q4 .nota{flex:0 0 100%;text-align:left;margin-top:2.5mm}
+.q4 .nota .rot{display:flex;justify-content:space-between;align-items:baseline;font-size:6pt;margin-bottom:1.2mm}
+.q4 .nota .rot small{display:inline;margin:0;font-size:6pt}
+.q4 .escala{justify-content:space-between;gap:0}
+.q4 .escala span{width:7mm;height:6.4mm;font-size:7.4pt}
+.q4 .fio{margin:3mm 0 2.5mm}
+.q4 .colunas{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:2.5mm}
+.q4 .col h3 .n{font-size:11pt}
+.q4 .col h3 .tag{font-size:6.8pt;padding:.8mm 1.6mm .6mm}
+.q4 .col p{font-size:7.2pt;margin-top:.8mm}
+.q4 .pautas{background-size:100% 6.2mm;margin-top:.5mm}
+.q4 .base{flex-direction:column;align-items:stretch;gap:1.5mm;margin-top:2mm}
+.q4 .base .nome{font-size:6pt}
+.q4 .base .anon{font-size:7pt;text-align:center}
+
 @media print{ body{background:#fff} .barra{display:none} .folha{margin:0;box-shadow:none} }
 @media screen and (max-width:860px){ .folha{zoom:.45} }
 </style>
@@ -67,8 +95,8 @@ body{background:#2a2a2a;font-family:Montserrat,sans-serif;color:var(--preto);-we
 <body>
 <div class="barra">
   <b>FICHA <span>COMO FOI 2026</span></b>
-  <button onclick="window.print()">Imprimir / salvar PDF</button>
-  <small>A4, margens “Nenhuma”, tamanho real (100%). Saem 2 fichas por folha: corte na linha tracejada.</small>
+  <span style="margin-left:auto"></span><button data-n="4" style="margin:0">4 por folha</button><button data-n="2" style="margin:0">2 por folha (maiores)</button><button onclick="window.print()" style="margin:0">Imprimir / salvar PDF</button>
+  <small>A4, margens “Nenhuma”, tamanho real (100%). Corte nas linhas tracejadas.</small>
 </div>
 
 <div class="folha" id="folha"></div>
@@ -93,7 +121,15 @@ const ficha = `<div class="ficha"><div class="aneis"></div>
     <div class="anon">Pode ser anônimo. Seja sincero, a gente quer ouvir.</div>
   </div>
 </div>`;
-document.getElementById("folha").innerHTML = ficha + ficha;
+let n = new URLSearchParams(location.search).get("n")==="2" ? 2 : 4;
+function render(){
+  const f = document.getElementById("folha");
+  f.classList.toggle("q4", n===4);
+  f.innerHTML = ficha.repeat(n);
+  document.querySelectorAll("[data-n]").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.n===n));
+}
+document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ n=+b.dataset.n; render(); });
+render();
 </script>
 </body>
 </html>
