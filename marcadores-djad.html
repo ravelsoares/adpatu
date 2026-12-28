@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Playfair+Display:ital,wght@0,700;1,400;1,600&display=swap" rel="stylesheet">
 <style>
 /* Folha A4 com 8 marca-páginas de 48 × 135 mm (4 colunas × 2 linhas), linhas de corte compartilhadas.
-   Verso igual em todos ("Parei aqui"), então casa com a frente em qualquer impressão frente e verso. */
+   Só frente. */
 :root{ --ouro:#CAAB5B; --ouro-claro:#E9D49A; --preto:#0b0a08; --creme:#f7f1e3; }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -40,7 +40,9 @@ body{background:#2a2a2a;font-family:Montserrat,sans-serif;-webkit-print-color-ad
 .conteudo{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:14mm 5mm 7mm;text-align:center}
 .logo{width:17mm;height:auto}
 .ano{font-weight:900;font-size:30pt;line-height:.9;letter-spacing:-.02em;color:var(--ouro);margin-top:3mm}
-.lema{font-weight:800;font-size:5.2pt;letter-spacing:.2em;white-space:nowrap;text-transform:uppercase;color:var(--creme);margin-top:1.6mm;padding-left:.2em}
+.lema{font-family:"Playfair Display",serif;font-style:italic;font-weight:600;font-size:11pt;line-height:1.15;color:var(--creme);margin-top:2.2mm}
+.lema b{display:block;font-family:Montserrat,sans-serif;font-style:normal;font-weight:900;font-size:8.6pt;letter-spacing:.12em;text-transform:uppercase;color:var(--ouro);margin-top:.6mm;padding-left:.12em}
+.claro .lema b{color:#9A7B2E}
 .estrelas{color:var(--ouro);font-size:6pt;letter-spacing:1.2mm;margin:4mm 0 0;padding-left:1.2mm}
 .verso{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.5mm;padding:2mm 0}
 .verso q{font-family:"Playfair Display",serif;font-style:italic;font-size:10.2pt;line-height:1.32;quotes:"“" "”";color:var(--creme)}
@@ -57,16 +59,6 @@ body{background:#2a2a2a;font-family:Montserrat,sans-serif;-webkit-print-color-ad
 .claro .fio{background:#9A7B2E}
 .claro .furo{border-color:#9A7B2E}
 
-/* ---------- verso ---------- */
-.tras .conteudo{padding:14mm 5mm 7mm;justify-content:flex-start}
-.tras h3{margin:3mm 0 0;font-weight:900;font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
-.tras .sub{font-family:"Playfair Display",serif;font-style:italic;font-size:8pt;color:var(--creme);margin:1.5mm 0 4mm}
-.claro .tras .sub{color:#333}
-.claro .tras h3{color:#9A7B2E}
-.linhas{width:100%;display:flex;flex-direction:column;gap:0}
-.linhas div{display:flex;justify-content:space-between;align-items:flex-end;height:7.6mm;border-bottom:.25mm solid rgba(202,171,91,.55);font-size:5.4pt;font-weight:800;letter-spacing:.12em;color:rgba(247,241,227,.6);text-transform:uppercase;padding-bottom:.8mm}
-.claro .linhas div{border-bottom-color:rgba(154,123,46,.6);color:#888}
-.tras .rodape{margin-top:auto}
 
 @page{size:A4;margin:0}
 @media print{
@@ -84,13 +76,11 @@ body{background:#2a2a2a;font-family:Montserrat,sans-serif;-webkit-print-color-ad
   <b>MARCA-PÁGINAS <span>DJAD 2026</span></b>
   <button data-tema="escuro" aria-pressed="true">Fundo preto</button>
   <button data-tema="claro" aria-pressed="false">Fundo branco (menos tinta)</button>
-  <button data-verso aria-pressed="true">Com verso</button>
   <button class="imp" onclick="window.print()">Imprimir / salvar PDF</button>
-  <small>A4, margens “Nenhuma”, com “Gráficos de plano de fundo”. Com verso: imprima frente e verso virando pela borda longa. Recorte nas linhas tracejadas.</small>
+  <small>A4, margens “Nenhuma”, com “Gráficos de plano de fundo”. Recorte nas linhas tracejadas.</small>
 </div>
 
 <div class="folha" id="frente"><div class="grade"></div></div>
-<div class="folha tras" id="tras"><div class="grade"></div></div>
 
 <script>
 const VERSOS = [
@@ -104,39 +94,25 @@ const VERSOS = [
   ["Não se aparte da tua boca o livro desta Lei; antes, medita nele dia e noite.", "Josué 1.8"]
 ];
 const LOGO = { escuro:"images/djad/djad-fundo-escuro.png", claro:"images/djad/djad-fundo-claro.png" };
-let tema = "escuro", comVerso = true;
+let tema = "escuro";
 
 function frente(v){
   return `<div class="mp"><div class="aneis a1"></div><div class="aneis a2"></div><div class="furo"></div>
     <div class="conteudo">
       <img class="logo" src="${LOGO[tema]}" alt="DJAD Patu">
-      <div class="ano">2026</div><div class="lema">Departamento de Jovens</div>
+      <div class="ano">2026</div><div class="lema">Obrigado por<b>fazer parte</b></div>
       <div class="estrelas">✦✦✦✦✦</div>
       <div class="verso"><q>${v[0]}</q><div class="fio"></div><cite>${v[1]}</cite></div>
       <div class="rodape">@DJADPATU</div>
     </div></div>`;
 }
-function tras(){
-  const l = ["Livro","Capítulo","Livro","Capítulo","Livro","Capítulo","Livro","Capítulo","Livro","Capítulo","Livro","Capítulo"];
-  return `<div class="mp"><div class="aneis a1"></div><div class="furo"></div>
-    <div class="conteudo">
-      <h3>Parei aqui</h3><div class="sub">Um capítulo por dia</div>
-      <div class="linhas">${l.map((t,i)=>`<div><span>${t}</span><span>${i%2? "" : "__/__"}</span></div>`).join("")}</div>
-      <div class="rodape">DJAD PATU · 2026</div>
-    </div></div>`;
-}
 function render(){
   document.body.classList.toggle("claro", tema==="claro");
   document.querySelector("#frente .grade").innerHTML = VERSOS.map(frente).join("");
-  document.querySelector("#tras .grade").innerHTML = VERSOS.map(()=>tras()).join("");
-  document.querySelector("#tras").classList.toggle("oculta", !comVerso);
-  document.querySelector("#tras").style.display = comVerso ? "" : "none";
   document.querySelectorAll("[data-tema]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.tema===tema));
-  document.querySelector("[data-verso]").setAttribute("aria-pressed", comVerso);
 }
 document.querySelectorAll("[data-tema]").forEach(b=>b.onclick=()=>{ tema=b.dataset.tema; render(); });
-document.querySelector("[data-verso]").onclick=()=>{ comVerso=!comVerso; render(); };
-{ const p = new URLSearchParams(location.search); if(p.get("tema")==="claro") tema="claro"; if(p.get("verso")==="0") comVerso=false; }
+{ const p = new URLSearchParams(location.search); if(p.get("tema")==="claro") tema="claro"; }
 render();
 </script>
 </body>
