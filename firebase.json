@@ -243,6 +243,7 @@
       { "source": "/djad/enem-correcao", "destination": "/enem-correcao.html" },
       { "source": "/djad/enem-kit", "destination": "/enem-kit.html" },
       { "source": "/djad/marcadores", "destination": "/marcadores-djad.html" },
+      { "source": "/djad/avaliacao-2026", "destination": "/avaliacao-djad-2026.html" },
       { "source": "/enem-biblico", "destination": "/enem-kit.html" },
       {
         "source": "/djad/fabrica-artes",

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol!=="file:")document.write('<base href="/">')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha · Como foi 2026 na DJAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* Ficha de avaliação do ano: 2 fichas A5 (210 × 148,5 mm) por folha A4, fundo branco, corte no meio. */
+:root{ --ouro:#9A7B2E; --ouro-vivo:#CAAB5B; --preto:#0b0a08; --linha:#c9c1ad; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#2a2a2a;font-family:Montserrat,sans-serif;color:var(--preto);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.barra{position:sticky;top:0;z-index:5;background:var(--preto);color:#eee;padding:10px 14px;border-bottom:2px solid var(--ouro-vivo);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.barra b{font-weight:900;letter-spacing:.06em}
+.barra b span{color:var(--ouro-vivo)}
+.barra button{margin-left:auto;font:700 13px Montserrat,sans-serif;background:var(--ouro-vivo);border:0;color:#000;padding:8px 13px;cursor:pointer}
+.barra small{color:#999;width:100%}
+
+.folha{width:210mm;height:297mm;margin:20px auto;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.ficha{height:148.5mm;padding:9mm 11mm 7mm;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.ficha+.ficha{border-top:.25mm dashed #999}
+.ficha+.ficha::before{content:"✂";position:absolute;top:-2.6mm;left:6mm;font-size:9pt;color:#999;background:#fff;padding:0 1mm;line-height:1}
+
+/* anéis da DJAD, bem leves */
+.aneis{position:absolute;top:-34mm;right:-30mm;width:78mm;height:78mm;border-radius:50%;
+  background:repeating-radial-gradient(circle, transparent 0 2.8mm, rgba(154,123,46,.28) 2.8mm 3.05mm);
+  -webkit-mask:radial-gradient(circle,#000 0 38.8mm,transparent 39mm);mask:radial-gradient(circle,#000 0 38.8mm,transparent 39mm)}
+
+.topo{display:flex;align-items:center;gap:5mm;position:relative}
+.topo img{height:17mm;width:auto}
+.topo .t{flex:1}
+.kicker{font-weight:800;font-size:7pt;letter-spacing:.3em;text-transform:uppercase;color:var(--ouro)}
+.titulo{font-weight:900;font-size:23pt;line-height:.95;letter-spacing:-.01em;margin-top:1mm;text-transform:uppercase}
+.titulo i{font-family:"Playfair Display",serif;font-weight:600;text-transform:none;color:var(--ouro);letter-spacing:0;margin-left:1.5mm}
+.nota{text-align:right}
+.nota .rot{font-weight:800;font-size:6.6pt;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1.5mm}
+.nota .rot small{display:block;font-weight:600;letter-spacing:.04em;text-transform:none;color:#666;font-size:6.6pt;margin-top:.6mm}
+.escala{display:flex;gap:1mm;justify-content:flex-end}
+.escala span{width:5.6mm;height:6.4mm;border:.3mm solid var(--preto);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:7.5pt}
+
+.fio{height:.5mm;background:var(--preto);margin:4mm 0 3.5mm;position:relative}
+.fio::after{content:"✦ ✦ ✦";position:absolute;right:0;top:-2.4mm;background:#fff;padding-left:2mm;color:var(--ouro);font-size:6.5pt;letter-spacing:.6mm}
+
+.colunas{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0}
+.col h3{margin:0;display:flex;align-items:baseline;gap:2mm}
+.col h3 .n{font-weight:900;font-size:15pt;line-height:1;color:transparent;-webkit-text-stroke:.3mm var(--preto)}
+.col h3 .tag{background:var(--preto);color:#fff;font-weight:900;font-size:8.4pt;letter-spacing:.14em;text-transform:uppercase;padding:1mm 2mm .8mm}
+.col p{margin:1.5mm 0 0;font-family:"Playfair Display",serif;font-style:italic;font-size:8.6pt;color:#444;line-height:1.25}
+.pautas{flex:1;background-image:linear-gradient(to top,var(--linha) 0 .28mm,transparent .28mm);background-size:100% 6.8mm;margin-top:1.5mm}
+
+.base{display:flex;align-items:flex-end;gap:5mm;margin-top:3mm;font-size:7.4pt}
+.base .nome{flex:1;display:flex;align-items:flex-end;gap:2mm;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:6.8pt}
+.base .nome i{flex:1;border-bottom:.3mm solid var(--preto);height:4.5mm}
+.base .nome small{font-weight:600;letter-spacing:.02em;text-transform:none;color:#666}
+.base .anon{font-family:"Playfair Display",serif;font-style:italic;color:#444;font-size:8.4pt}
+
+@page{size:A4;margin:0}
+@media print{ body{background:#fff} .barra{display:none} .folha{margin:0;box-shadow:none} }
+@media screen and (max-width:860px){ .folha{zoom:.45} }
+</style>
+</head>
+<body>
+<div class="barra">
+  <b>FICHA <span>COMO FOI 2026</span></b>
+  <button onclick="window.print()">Imprimir / salvar PDF</button>
+  <small>A4, margens “Nenhuma”, tamanho real (100%). Saem 2 fichas por folha: corte na linha tracejada.</small>
+</div>
+
+<div class="folha" id="folha"></div>
+
+<script>
+const ficha = `<div class="ficha"><div class="aneis"></div>
+  <div class="topo">
+    <img src="images/djad/djad-fundo-claro.png" alt="DJAD Patu">
+    <div class="t"><div class="kicker">DJAD Patu · fim de ano</div>
+      <div class="titulo">Como foi <i>2026</i><br>pra você?</div></div>
+    <div class="nota"><div class="rot">Sua nota para a DJAD<small>circule de 0 a 10</small></div>
+      <div class="escala">${[...Array(11).keys()].map(n=>`<span>${n}</span>`).join("")}</div></div>
+  </div>
+  <div class="fio"></div>
+  <div class="colunas">
+    <div class="col"><h3><span class="n">01</span><span class="tag">Elogios</span></h3><p>O que foi bom? O que marcou você?</p><div class="pautas"></div></div>
+    <div class="col"><h3><span class="n">02</span><span class="tag">Críticas</span></h3><p>O que não foi legal ou pode melhorar?</p><div class="pautas"></div></div>
+    <div class="col"><h3><span class="n">03</span><span class="tag">Para 2027</span></h3><p>O que você quer ver no ano que vem?</p><div class="pautas"></div></div>
+  </div>
+  <div class="base">
+    <div class="nome">Nome <small>(se quiser)</small><i></i></div>
+    <div class="anon">Pode ser anônimo. Seja sincero, a gente quer ouvir.</div>
+  </div>
+</div>`;
+document.getElementById("folha").innerHTML = ficha + ficha;
+</script>
+</body>
+</html>
